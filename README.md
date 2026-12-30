@@ -131,6 +131,44 @@ lake build
 `lake build` builds the library, the checks in [`Checks/`](Checks/), and the challenge and
 solution files. On our machine a full build takes about 40 minutes once Mathlib is downloaded.
 
+## Using `GraphMinor` as a dependency
+
+To depend on this library from another Lake project, pin it to a commit revision and match the
+Lean toolchain in [`lean-toolchain`](lean-toolchain) (currently `leanprover/lean4:v4.36.0`).
+
+In `lakefile.toml`:
+
+```toml
+[[require]]
+name = "GraphMinor"
+git = "https://github.com/mahdi-jfri/GraphMinor.git"
+rev = "<commit-sha>"
+```
+
+Or in `lakefile.lean`:
+
+```lean
+require GraphMinor from git
+  "https://github.com/mahdi-jfri/GraphMinor.git" @ "<commit-sha>"
+```
+
+Run `lake exe cache get` after updating the manifest to download precompiled Mathlib artifacts.
+
+Because [`GraphMinor.lean`](GraphMinor.lean) imports all ~7,700 modules of the library, downstream
+projects should import only the submodules they need rather than `import GraphMinor`. Common entry
+points include:
+
+| Module | Contents |
+| --- | --- |
+| [`GraphMinor.Statement`](GraphMinor/Statement.lean) | `contract`, `Iso`, and `IsIsoMinor` |
+| [`GraphMinor.Minor.Basic`](GraphMinor/Minor/Basic.lean) | `IsMinorModel`, equivalence with `IsIsoMinor`, and reflexivity/transitivity |
+| [`GraphMinor.Menger.SimpleGraph`](GraphMinor/Menger/SimpleGraph.lean) | Menger's theorem (`GraphMinor.Menger.exists_disjointPaths`) for finite `SimpleGraph`s |
+| [`GraphMinor.Planar.Defs`](GraphMinor/Planar/Defs.lean) & [`GraphMinor.Wagner.PlanarBridge`](GraphMinor/Wagner/PlanarBridge.lean) | `IsPlanar`, bridge with `HP25.PlaneEmbedding`, minor-closure, and $K_5$-minor exclusion |
+| [`GraphMinor.Surface.Crossing`](GraphMinor/Surface/Crossing.lean) | Janiszewski's theorem, `crossing_unit`, and `disc_crossing` for topological surface drawings |
+| [`GraphMinor.GM14.Whitney`](GraphMinor/GM14/Whitney.lean) | Whitney's planar uniqueness theorem and peripheral face systems |
+| [`GraphMinor.GM16.Results`](GraphMinor/GM16/Results.lean) | Numbered results of Graph Minors XVI, including Wagner's theorem and the structure theorem |
+| [`Solution`](Solution.lean) & [`SolutionThomason`](SolutionThomason.lean) | Top-level modules proving the three main theorems and Thomason's bound |
+
 ## Checking
 
 The statements of the four theorems are in [`Challenge.lean`](Challenge.lean) and

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_build:
+        description: "Run a clean full `lake build` and `lake build Checks.Axioms`"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build core targets and check proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build core targets with lean-action
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          use-mathlib-cache: true
+          use-github-cache: true
+          build-args: >-
+            GraphMinor.Statement
+            GraphMinor.Minor.Basic
+            GraphMinor.Menger.SimpleGraph
+            GraphMinor.Planar.Defs
+            Checks.StatementExamples
+            Checks.PlanarExamples
+
+      - name: Check tracked Lean sources for unfinished proofs
+        run: python3 .github/check-proofs.py
+
+  # Optional full verification triggered manually via `workflow_dispatch` with
+  # `full_build: true`. Runs a clean `lake build` (downloading Mathlib's cache
+  # without restoring cached `.lake/build` artifacts) followed by `Checks.Axioms`.
+  full-build:
+    name: Full clean build & axiom check
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_build }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run full clean build with lean-action
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          use-mathlib-cache: true
+          use-github-cache: false
+
+      - name: Verify axioms check
+        run: lake build Checks.Axioms
