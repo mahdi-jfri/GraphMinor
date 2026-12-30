@@ -73,15 +73,15 @@ theorem exists_scale {G : Set Germ} (hG : G.Finite) (hv : ∀ g ∈ G, Valid W g
       · exact one_pos)
   refine ⟨h, h0, hb 1 (.inl rfl), fun g hg => ⟨fun ht => ?_, fun ht => ?_⟩, ?_⟩
   · have h1 := hb (c1 g) (.inr (.inl ⟨g, hg, rfl⟩))
-    simp only [c1, ht, if_true] at h1
+    simp only [c1, ht, ite_true] at h1
     linarith
   · have h1 := hb (c1 g) (.inr (.inl ⟨g, hg, rfl⟩))
     simp only [c1, ht] at h1
-    simp only [Bool.false_eq_true, if_false] at h1
+    simp only [Bool.false_eq_true, ite_false] at h1
     linarith
   · intro g hg g' hg' hi hp hu
     have h1 := hb (c2 (g, g')) (.inr (.inr ⟨(g, g'), ⟨hg, hg'⟩, rfl⟩))
-    simp only [c2, hi, hp, hu, ne_eq, not_false_eq_true, and_self, if_true] at h1
+    simp only [c2, hi, hp, hu, ne_eq, not_false_eq_true, and_self, ite_true] at h1
     linarith
 
 /-- The germ in the direction into the side at a point of a side. -/
@@ -272,6 +272,7 @@ theorem per_add (n : ℕ) (x y : ℝ) : per n (x + y) = per n x * cis' (2 * Real
 theorem eventually_rect {g g' : Germ} (hv : Valid W g) (hv' : Valid W g') (hτ : g.τ = true) (hτ' : g'.τ = false)
     (he : g'.pt W = g.pt W) {h : ℝ} (h0 : 0 < h) :
     ∀ᶠ w in 𝓝 (g.pt W).2, ‖w‖ ≤ 1 → ∃ c ∈ unitSq, rect W h g c = (g.i, w) ∨ rect W h g' c = (g.i, w) := by
+  let _ := hv'
   set z₀ := (g.pt W).2 with hz₀
   have hn1 : ‖z₀‖ = 1 := norm_per _ _
   have hz0 : z₀ ≠ 0 := fun h => by simp [h] at hn1
@@ -402,7 +403,7 @@ theorem rects_mem_nhds [T2Space Y] (hW : FinW W) (hf : Presents W f) {y : Y} (hn
       · exact .inl (mem_iUnion.mpr ⟨⟨g', hgG'⟩, c, hc, h4⟩)
     · exact .inr fun h5 => hle h5.2
   have hC : IsClosed (f '' (Dsk W \ interior S)) :=
-    (((isCompact_Dsk hW).diff isOpen_interior).image_of_continuousOn (hf.1.mono diff_subset)).isClosed
+    (((isCompact_Dsk hW).diff isOpen_interior).image_of_continuousOn (hf.1.mono sdiff_subset)).isClosed
   have hy : (f '' (Dsk W \ interior S))ᶜ ∈ 𝓝 y := by
     refine hC.isOpen_compl.mem_nhds ?_
     rintro ⟨a, ha, hay⟩
@@ -445,7 +446,7 @@ theorem isInteriorPoint_of_lt [T2Space Y] (hW : FinW W) (hf : Presents W f) {a :
   let V' : Set (ℕ × ℂ) := {i} ×ˢ ball z r
   have hV' : IsOpen V' := (isOpen_discrete _).prod isOpen_ball
   have hcl : IsClosed (f '' (Dsk W \ V')) :=
-    (((isCompact_Dsk hW).diff hV').image_of_continuousOn (hf.1.mono diff_subset)).isClosed
+    (((isCompact_Dsk hW).diff hV').image_of_continuousOn (hf.1.mono sdiff_subset)).isClosed
   have he : Ψ '' ball z r = (f '' (Dsk W \ V'))ᶜ := by
     ext x
     constructor

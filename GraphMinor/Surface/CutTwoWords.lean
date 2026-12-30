@@ -183,7 +183,7 @@ theorem homeo_of_two_arc (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (h
     (A₂ := [((tL a₂ b₂ j).1 + (frL a₁ b₁ c₁ + 1), true)])
     (B₂ := (frL a₂ b₂ c₂ + (frL a₁ b₁ c₁ + 1), true) :: ((tL a₂ b₂ j).1 + (frL a₁ b₁ c₁ + 1), false) :: shW (frL a₁ b₁ c₁ + 1) (rW a₂ b₂ c₂ L₂))
     (r := (rL a₁ b₁ i).1) (σ := σ) (noLab_iff_cnt.mpr (by
-      simp only [List.cons_append, List.nil_append, List.append_assoc, cnt_append, cnt_cons, cnt_nil, tL, rL, frL, linv, Prod.fst, c1, c2] at *
+      simp only [List.cons_append, List.nil_append, List.append_assoc, cnt_append, cnt_cons, cnt_nil, tL, rL, frL, linv, c1, c2] at *
       split_ifs <;> omega)) hf (by simp) (by simp)
   cases σ with
   | false =>
@@ -194,7 +194,7 @@ theorem homeo_of_two_arc (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (h
       (Q' := eW a₁ b₁ c₁ ++ [tL a₁ b₁ i]) (DisjL.symm (by
         intro l hl
         simp only [shW_eW] at hl
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, List.mem_cons, List.not_mem_nil, or_false] at hl
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hl
         rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           · dsimp only
             exact noLab_two (M := frL a₁ b₁ c₁ + 1) (by omega) (fun m hm => by have := hL₁ m hm; omega)
@@ -203,7 +203,7 @@ theorem homeo_of_two_arc (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (h
                 exact ⟨by omega, fun m hm => by have := hL₂ m hm; omega⟩))) (by
         intro k
         simp only [shW_eW]
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, cnt_cons, cnt_nil, Prod.fst]
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, cnt_cons, cnt_nil]
         split_ifs <;> omega)
     obtain ⟨w, h5, h6⟩ := nf_caseC_neg.{uu} (x₁ := (2 * a₁ + b₁ + 2 * c₁, true)) (x₂ := (2 * a₂ + b₂ + 2 * c₂ + (frL a₁ b₁ c₁ + 1), true))
       (g₂ := (frL a₂ b₂ c₂ + (frL a₁ b₁ c₁ + 1), true)) (g₁ := (frL a₁ b₁ c₁, true)) (t₂ := ((tL a₂ b₂ j).1 + (frL a₁ b₁ c₁ + 1), true))
@@ -219,7 +219,7 @@ theorem homeo_of_two_arc (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (h
       (Q' := eW a₁ b₁ c₁ ++ [tL a₁ b₁ i]) (DisjL.symm (by
         intro l hl
         simp only [shW_eW] at hl
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, List.mem_cons, List.not_mem_nil, or_false] at hl
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hl
         rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           · dsimp only
             exact noLab_two' (M := frL a₁ b₁ c₁ + 1) (by omega) (fun m hm => by have := hL₁ m hm; omega)
@@ -228,7 +228,7 @@ theorem homeo_of_two_arc (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (h
                 exact ⟨by omega, fun m hm => by have := hL₂ m hm; omega⟩))) (by
         intro k
         simp only [shW_eW]
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, cnt_cons, cnt_nil, Prod.fst]
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, cnt_cons, cnt_nil]
         split_ifs <;> omega)
     obtain ⟨w, h5, h6⟩ := nf_caseC_pos.{uu} (x₁ := (2 * a₁ + b₁ + 2 * c₁, true)) (x₂ := (2 * a₂ + b₂ + 2 * c₂ + (frL a₁ b₁ c₁ + 1), true))
       (g₂ := (frL a₂ b₂ c₂ + (frL a₁ b₁ c₁ + 1), false)) (g₁ := (frL a₁ b₁ c₁, true)) (t₂ := ((tL a₂ b₂ j).1 + (frL a₁ b₁ c₁ + 1), true))
@@ -255,7 +255,7 @@ theorem homeo_of_two_loop (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (
     (A₂ := [((tL a₂ b₂ j).1 + (frL a₁ b₁ c₁ + 1), true)])
     (B₂ := ((tL a₂ b₂ j).1 + (frL a₁ b₁ c₁ + 1), false) :: shW (frL a₁ b₁ c₁ + 1) (rW a₂ b₂ c₂ L₂))
     (r := (rL a₁ b₁ i).1) (σ := σ) (noLab_iff_cnt.mpr (by
-      simp only [List.cons_append, List.nil_append, List.append_assoc, cnt_append, cnt_cons, cnt_nil, tL, rL, frL, linv, Prod.fst, c1, c2] at *
+      simp only [List.cons_append, List.nil_append, List.append_assoc, cnt_append, cnt_cons, cnt_nil, tL, rL, frL, linv, c1, c2] at *
       split_ifs <;> omega)) hf (by simp) (by simp)
   have key : ∀ {w₀ : List Letter} {f' : ℕ × ℂ → T}, Presents (sW w₀) f' → ∀ {X Y Z : List Letter},
       Inv [((tL a₂ b₂ j).1 + (frL a₁ b₁ c₁ + 1), false), (2 * a₂ + b₂ + 2 * c₂ + (frL a₁ b₁ c₁ + 1), true),
@@ -280,7 +280,7 @@ theorem homeo_of_two_loop (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (
       (Q' := eW a₁ b₁ c₁ ++ [tL a₁ b₁ i]) (DisjL.symm (by
         intro l hl
         simp only [shW_eW] at hl
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, List.mem_cons, List.not_mem_nil, or_false] at hl
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hl
         rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           · dsimp only
             exact noLab_two (M := frL a₁ b₁ c₁ + 1) (by omega) (fun m hm => by have := hL₁ m hm; omega)
@@ -289,7 +289,7 @@ theorem homeo_of_two_loop (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (
                 exact ⟨by omega, fun m hm => by have := hL₂ m hm; omega⟩))) (by
         intro k
         simp only [shW_eW]
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, cnt_cons, cnt_nil, Prod.fst]
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, cnt_cons, cnt_nil]
         split_ifs <;> omega)
     refine key (f' := f') ?_ h3 h4
     convert hf' using 2
@@ -302,7 +302,7 @@ theorem homeo_of_two_loop (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (
       (Q' := eW a₁ b₁ c₁ ++ [tL a₁ b₁ i]) (DisjL.symm (by
         intro l hl
         simp only [shW_eW] at hl
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, List.mem_cons, List.not_mem_nil, or_false] at hl
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hl
         rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           · dsimp only
             exact noLab_two' (M := frL a₁ b₁ c₁ + 1) (by omega) (fun m hm => by have := hL₁ m hm; omega)
@@ -311,7 +311,7 @@ theorem homeo_of_two_loop (hi : i < c₁) (hj : j < c₂) (hN₁ : L₁.Nodup) (
                 exact ⟨by omega, fun m hm => by have := hL₂ m hm; omega⟩))) (by
         intro k
         simp only [shW_eW]
-        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, List.append_assoc, cnt_cons, cnt_nil, Prod.fst]
+        simp only [eW, tL, frL, linv, List.cons_append, List.nil_append, cnt_cons, cnt_nil]
         split_ifs <;> omega)
     refine key (f' := f') ?_ h3 h4
     convert hf' using 2

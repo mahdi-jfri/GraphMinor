@@ -95,8 +95,8 @@ theorem exists_surface_dissection (hS : IsSurface S) [ConnectedSpace S] :
   classical
   obtain ⟨hcpt, -, hman⟩ := id hS
   obtain ⟨T, _, j, K, hT, hj, hK, hu, hi, hconn⟩ := exists_capAll S hS
-  haveI := hconn inferInstance
-  haveI : T2Space T := hT.2.1
+  have := hconn inferInstance
+  have : T2Space T := hT.2.1
   have hfin := (cuff_statement.{u} S hS).2.1
   have hO := (cuff_statement.{u} S hS).2.2
   obtain ⟨V₀, E₀, hg, hV₀, hE₀⟩ := exists_cuff_graph hS

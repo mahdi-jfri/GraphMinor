@@ -102,6 +102,7 @@ variable {S' : Type u} [TopologicalSpace S']
 /-- The piece `S₁`, which is glued to the surface `S₂` along the boundaries of both, is a surface. -/
 theorem piece_surface [ConnectedSpace S'] (hS' : IsSurface S') (hb : bd S' = ∅) {S₁ S₂ : Set S'} (hc : CompactSpace ↥S₁) (hS₂ : IsSurface ↥S₂) (hu : S₁ ∪ S₂ = univ)
     (h1 : S₁ ∩ S₂ = Subtype.val '' bd ↥S₁) (h2 : S₁ ∩ S₂ = Subtype.val '' bd ↥S₂) : IsSurface ↥S₁ := by
+  let _ := h1
   classical
   have ht2 := hS'.2.1
   have hc₂ : CompactSpace ↥S₂ := hS₂.1

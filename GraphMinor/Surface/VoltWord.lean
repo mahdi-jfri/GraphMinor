@@ -247,7 +247,8 @@ section prim
 variable {Y : Type u} [TopologicalSpace Y] {A : Type} [AddGroup A]
 
 /-- Two primitives along two paths with the same image in `Y` change by the same amount. -/
-theorem prim_path {φ : Y → Y → A} {F₁ F₂ : ℂ → Y} {g₁ g₂ : ℂ → A} (h₁ : IsPrim φ F₁ g₁) (h₂ : IsPrim φ F₂ g₂) {γ₁ γ₂ : ℝ → ℂ}
+theorem prim_path {Y : Type u} [TopologicalSpace Y] {A : Type} [AddGroup A]
+    {φ : Y → Y → A} {F₁ F₂ : ℂ → Y} {g₁ g₂ : ℂ → A} (h₁ : IsPrim φ F₁ g₁) (h₂ : IsPrim φ F₂ g₂) {γ₁ γ₂ : ℝ → ℂ}
     (c₁ : ContinuousOn γ₁ (Icc 0 1)) (c₂ : ContinuousOn γ₂ (Icc 0 1)) (m₁ : ∀ t ∈ Icc (0 : ℝ) 1, γ₁ t ∈ closedBall (0 : ℂ) 1)
     (m₂ : ∀ t ∈ Icc (0 : ℝ) 1, γ₂ t ∈ closedBall (0 : ℂ) 1) (he : ∀ t ∈ Icc (0 : ℝ) 1, F₁ (γ₁ t) = F₂ (γ₂ t)) :
     g₁ (γ₁ 1) + -g₂ (γ₂ 1) = g₁ (γ₁ 0) + -g₂ (γ₂ 0) := by

@@ -62,7 +62,7 @@ theorem trk_rot1 {W : ℕ → List Letter} {i : ℕ} (x : Letter) (u : List Lett
       refine ⟨j, u.length, ?_, fun t _ => ?_⟩
       · have : (k, ε) = x := by simpa using h.symm
         simp [this]
-      · simp only [Function.comp_apply, if_true]
+      · simp only [Function.comp_apply, ite_true]
         rw [hlen1, hlen2]
         simp only [sdPt, per_mul]
         congr 2
@@ -78,14 +78,14 @@ theorem trk_rot1 {W : ℕ → List Letter} {i : ℕ} (x : Letter) (u : List Lett
       refine ⟨j, p, ?_, fun t _ => ?_⟩
       · rw [update_self, List.getElem?_append_left hp]
         exact h
-      · simp only [Function.comp_apply, if_true]
+      · simp only [Function.comp_apply, ite_true]
         rw [hlen1, hlen2]
         simp only [sdPt, per_mul]
         congr 2
         push_cast
         ring
-  · refine ⟨j, p, by rwa [update_ne hj] at h ⊢, fun t _ => ?_⟩
-    simp only [Function.comp_apply, if_neg hj, update_ne hj]
+  · refine ⟨j, p, by rw [update_ne hj] at h ⊢; assumption, fun t _ => ?_⟩
+    simp only [Function.comp_apply, ite_eq_right hj, update_ne hj]
 
 theorem trk_rot {W : ℕ → List Letter} {i : ℕ} (a b : List Letter) :
     Trk.{uu} univ (update W i (a ++ b)) (update W i (b ++ a)) := by
@@ -191,7 +191,7 @@ theorem trk_ruleA (x : Letter) (u₁ u₂ v₁ v₂ : List Letter) (h1 : NoLab u
     exact h5.restrict fun k hk => .inl hk.1
   have c5 : Trk.{uu} K (sW (V ++ U)) (sW ((V ++ U).map fun l => (if l.1 = y then x.1 else l.1, l.2))) := by
     have h5 := trk_relab.{uu} (r := fun n => if n = y then x.1 else n) (W := sW (V ++ U)) (K := K)
-      (fun k hk => if_neg hk.2) (relab_rename_inj hc)
+      (fun k hk => ite_eq_right hk.2) (relab_rename_inj hc)
     rwa [relab_sW] at h5
   have hm : ∀ {a : List Letter}, NoLab a y → (a.map fun l => (if l.1 = y then x.1 else l.1, l.2)) = a :=
     fun h => map_rename_of_noLab h
@@ -200,7 +200,7 @@ theorem trk_ruleA (x : Letter) (u₁ u₂ v₁ v₂ : List Letter) (h1 : NoLab u
   have hu₂ := (noLab_cons.mp ha.2).2
   have hv₂ := (noLab_cons.mp hb.2).2
   have e3 : ((V ++ U).map fun l => (if l.1 = y then x.1 else l.1, l.2)) = u₂ ++ x :: (u₁ ++ v₂ ++ linv x :: v₁) := by
-    simp only [hU, hV, List.map_append, List.map_cons, hm ha.1, hm hb.1, hm hu₂, hm hv₂, if_true, linv,
+    simp only [hU, hV, List.map_append, List.map_cons, hm ha.1, hm hb.1, hm hu₂, hm hv₂, ite_true, linv,
       List.append_assoc, List.cons_append]
   rw [e3] at c5
   refine (c1.trans (c2.trans (c3.trans (c4.trans c5)))).restrict fun k hk => ?_
@@ -293,13 +293,13 @@ theorem exists_split_front {T : Type uu} [TopologicalSpace T] {B : List Letter} 
   · rw [(hbase 0).2, sdPt_true, Function.comp_apply, hv _ ⟨by simpa using hu.1, by push_cast; linarith [hu.2]⟩]
     have : mergeG (((0 : ℕ) : ℝ) + u) = u / 2 := by
       simp only [mergeG, Nat.cast_zero, zero_add]
-      rw [if_pos (by linarith [hu.2])]
+      rw [ite_eq_left (by linarith [hu.2])]
     rw [this]
     exact hρ0 _ ⟨by linarith [hu.1], by linarith [hu.2]⟩
   · rw [(hbase 0).2, sdPt_true, Function.comp_apply, hv _ ⟨by push_cast; linarith [hu.1], by push_cast; linarith [hu.2]⟩]
     have : mergeG (((1 : ℕ) : ℝ) + u) = (1 + u) / 2 := by
       simp only [mergeG, Nat.cast_one]
-      rw [if_pos (by linarith [hu.2])]
+      rw [ite_eq_left (by linarith [hu.2])]
     rw [this]
     exact hρ0 _ ⟨by linarith [hu.1], by linarith [hu.2]⟩
   · rintro k hkp hkq ρ' ⟨i, r, h1, h2⟩

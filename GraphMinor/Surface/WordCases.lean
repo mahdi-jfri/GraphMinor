@@ -178,7 +178,7 @@ theorem nf_caseA_neg (hI : Inv [x, linv x, t₁, p, g₁, linv t₁, t₂, linv 
     ∃ w, IsNF w (a + 1) b (c + 1) ∧ WEq.{uu} ([x, linv x, t₁, p, g₁, linv t₁, t₂, linv p, g₂, linv t₂] ++ X ++ Y ++ Z) w := by
   have s1 := step_hnd.{uu} (P := [x, linv x]) (Q := []) (S := [g₁]) (T := [t₂]) (V := [g₂, linv t₂]) hI h1 rfl
   have s2 := step_fold.{uu} (P := [g₂, linv t₂]) (V := [t₂, g₁]) s1.1 rfl (by simp)
-  have s3 := step_fold.{uu} (P := [g₂]) (V := [g₁]) (x := linv t₂) s2.1 (by simp [linv, linv_linv]) (by simp)
+  have s3 := step_fold.{uu} (P := [g₂]) (V := [g₁]) (x := linv t₂) s2.1 (by simp [linv]) (by simp)
   obtain ⟨u, s4, s5⟩ := step_last.{uu} (R := [g₂] ++ [g₁]) (q := g₂) (Q := [g₁]) s3.1 rfl (cnt_pair (Ne.symm h2))
   exact ⟨_, s4.isNF, s1.2.trans (s2.2.trans (s3.2.trans (by simpa using s5)))⟩
 

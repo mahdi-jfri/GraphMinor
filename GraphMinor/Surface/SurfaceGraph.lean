@@ -78,7 +78,7 @@ theorem IsGraph.add_point [T2Space X] {V : Set X} {E : Set (Set X)} (h : IsGraph
     have hof : ∀ f ∈ E, f ≠ e → x ∉ f := fun f hf hne hxf => hV (h.disj e he f hf hne.symm ⟨hx, hxf⟩)
     have hvL : v ∉ L₁ := fun hc => hxv (mem_singleton_iff.mp (hin ▸ (⟨hc, h₂.right_mem⟩ : v ∈ L₁ ∩ L₂))).symm
     have huL : u ∉ L₂ := fun hc => hxu (mem_singleton_iff.mp (hin ▸ (⟨h₁.left_mem, hc⟩ : u ∈ L₁ ∩ L₂))).symm
-    refine ⟨insert L₁ (insert L₂ (E \ {e})), ⟨h.fin.insert x, ((h.fine.diff).insert _).insert _, ?_, ?_⟩, ?_, ?_⟩
+    refine ⟨insert L₁ (insert L₂ (E \ {e})), ⟨h.fin.insert x, ((h.fine.sdiff).insert _).insert _, ?_, ?_⟩, ?_, ?_⟩
     · rintro f (rfl | rfl | ⟨hf, hne⟩)
       · refine ⟨u, x, hxu.symm, h₁, ?_⟩
         ext y
@@ -127,7 +127,7 @@ theorem IsGraph.add_point [T2Space X] {V : Set X} {E : Set (Set X)} (h : IsGraph
       · exact (inter_comm _ _).subset.trans (hL2 f hf)
       · exact (h.disj f hf.1 g hg.1 hne).trans (subset_insert _ _)
     · ext y
-      simp only [gr, mem_union, mem_insert_iff, mem_sUnion, mem_diff, mem_singleton_iff]
+      simp only [gr, mem_union, mem_insert_iff, mem_sUnion, mem_sdiff, mem_singleton_iff]
       constructor
       · rintro ((rfl | hy) | ⟨f, (rfl | rfl | ⟨hf, -⟩), hy⟩)
         · exact .inl rfl
@@ -153,7 +153,7 @@ theorem IsGraph.add_point [T2Space X] {V : Set X} {E : Set (Set X)} (h : IsGraph
         · exact ⟨L₁, .inl rfl, hy⟩
         · exact ⟨L₂, .inr (.inl rfl), hy⟩
       · exact ⟨f, .inr (.inr ⟨hf, hfe⟩), hy⟩
-  · push_neg at hE
+  · push Not at hE
     refine ⟨E, ⟨h.fin.insert x, h.fine, fun e he => ?_, fun e he f hf hne =>
       (h.disj e he f hf hne).trans (subset_insert _ _)⟩, ?_, subset_rfl⟩
     · obtain ⟨a, b, hab, hl', hi'⟩ := h.edge e he
@@ -259,7 +259,7 @@ theorem IsGraph.add_path [T2Space X] {a : 𝕀 → X} (ha : IsArcMap a) (n : ℕ
     by_contra hcon
     have ht' : t' < s ∨ r < t' := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       exact hcon ⟨t', ⟨hc.1, hc.2⟩, rfl⟩
     have hbad : ∀ w ∈ a ⁻¹' J, w ∉ a ⁻¹' gr V E := fun w hw => (hJW hw).2
     rcases ht' with h3 | h3
@@ -334,7 +334,7 @@ theorem IsGraph.add_curve [T2Space X] {V : Set X} {E : Set (Set X)} (h : IsGraph
     have hside : ∀ J ∈ F, J ⊆ range a ∨ J ⊆ range b := fun J hJ => by
       have h3 : J ⊆ (range a ∪ range b) \ gr V E := hFu ▸ subset_sUnion_of_mem hJ
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       obtain ⟨h4, h5⟩ := hcon
       obtain ⟨z, hz, hz'⟩ := not_subset.mp h4
       obtain ⟨z', hw, hw'⟩ := not_subset.mp h5
@@ -389,12 +389,12 @@ theorem IsGraph.add_curve [T2Space X] {V : Set X} {E : Set (Set X)} (h : IsGraph
           · exact absurd (.inr (h4 hzJ)) hz'
           · exact ⟨J, ⟨hJ, h4⟩, hzJ⟩)
     exact ⟨V2, E2, hV1.trans hV2, hG2, by rw [hg2, hg1, union_assoc], hno2 ∘ hno1⟩
-  · push_neg at h2
+  · push Not at h2
     obtain ⟨x, hxP, hx1⟩ : ∃ x ∈ P, ∀ z ∈ P, z ∈ gr V E → z = x := by
       by_cases h3 : ∃ x ∈ P, x ∈ gr V E
       · obtain ⟨x, hxP, hxG⟩ := h3
         exact ⟨x, hxP, fun z hz hzG => h2 z x hz hxP hzG hxG⟩
-      · push_neg at h3
+      · push Not at h3
         obtain ⟨x, hxP, -⟩ := hP.exists_ne (Classical.choice (by
           obtain ⟨φ⟩ := hP
           exact ⟨(φ 1).1⟩))
@@ -464,7 +464,7 @@ def TwoConn (G : Set X) : Prop := ∀ p, IsPreconnected (G \ {p})
 theorem TwoConn.union {A B : Set X} (hA : TwoConn A) (hB : TwoConn B) {x y : X} (hx : x ∈ A ∩ B) (hy : y ∈ A ∩ B)
     (hxy : x ≠ y) : TwoConn (A ∪ B) := by
   intro p
-  rw [union_diff_distrib]
+  rw [union_sdiff_distrib]
   by_cases hp : x = p
   · refine (hA p).union y ⟨hy.1, ?_⟩ ⟨hy.2, ?_⟩ (hB p)
     all_goals exact fun h => hxy (hp.trans (mem_singleton_iff.mp h).symm)
@@ -505,7 +505,7 @@ theorem IsOArc.twoConn {P : Set X} (hP : IsOArc P) : TwoConn P := by
           nlinarith
     rw [heq]
     exact isPreconnected_Ioo.image _ hc.continuousOn
-  · rw [diff_singleton_eq_self hp]
+  · rw [sdiff_singleton_eq_self hp]
     exact hP.isPreconnected
 
 /-- An `O`-arc in a graph contains or misses the open part of each edge. -/
@@ -548,7 +548,7 @@ theorem IsGraph.edge_or [T2Space X] {V : Set X} {E : Set (Set X)} (h : IsGraph V
       refine ⟨Complex.arg (φ.symm ⟨_, htP⟩), ?_⟩
       simp [ψ, Circle.exp_arg]
     have hOc : IsClosed (V ∪ ⋃₀ (E \ {range a})) := by
-      refine h.fin.isClosed.union ((h.fine.subset diff_subset).isClosed_sUnion fun f hf => ?_)
+      refine h.fin.isClosed.union ((h.fine.subset sdiff_subset).isClosed_sUnion fun f hf => ?_)
       obtain ⟨u, v, -, hl', -⟩ := h.edge f hf.1
       exact hl'.isCompact.isClosed
     have hyO : extI a t ∉ V ∪ ⋃₀ (E \ {range a}) := by

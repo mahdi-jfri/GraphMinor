@@ -53,7 +53,7 @@ def fw (a b k : ℕ) : List Letter := winv (qw a b k) ++ pw a k
 
 theorem fw_succ (a b k : ℕ) :
     fw a b (k + 1) = linv (holeB a b k) :: linv (segL k) :: fw a b k ++ [segL k, holeA a k] := by
-  simp [fw, pw, qw, winv_append, winv, linv_linv]
+  simp [fw, pw, qw, winv]
 
 theorem pw_lt (a k : ℕ) : ∀ l ∈ pw a k, l.1 < 4 * k := by
   induction k with
@@ -110,6 +110,7 @@ theorem peel_free {F H : List Letter} {s p q : Letter} (hH : Blocks H) (hd : Dis
     (h1 : NoLab F s.1) (h2 : NoLab F p.1) (h3 : NoLab F q.1) (h4 : NoLab H s.1) (h5 : NoLab H p.1)
     (h6 : NoLab H q.1) (h7 : s.1 ≠ p.1) (h8 : s.1 ≠ q.1) (h9 : p.1 ≠ q.1) :
     WEq.{uu} (linv q :: linv s :: F ++ s :: p :: H) (F ++ holB s p ++ H) := by
+  let _ := h1
   have hsp : p.1 ≠ s.1 := fun e => h7 e.symm
   have hsq : q.1 ≠ s.1 := fun e => h8 e.symm
   have hqp : q.1 ≠ p.1 := fun e => h9 e.symm
@@ -122,15 +123,15 @@ theorem peel_free {F H : List Letter} {s p q : Letter} (hH : Blocks H) (hd : Dis
     have hc : ∀ c, cnt ((F ++ [s]) ++ p :: [linv q] ++ (linv s :: H)) c = cnt F c + cnt H c +
         2 * (if s.1 = c then 1 else 0) + (if p.1 = c then 1 else 0) + (if q.1 = c then 1 else 0) := by
       intro c
-      simp only [cnt_append, cnt_cons, List.cons_append, linv, show cnt [] c = 0 from rfl]
+      simp only [cnt_append, cnt_cons, linv, show cnt [] c = 0 from rfl]
       omega
     refine merge_all [linv q] fun l hl => ?_
     rw [hc]
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with hl | hl
-    · rw [hl, noLab_iff_cnt.mp h2, noLab_iff_cnt.mp h5, if_neg h7, if_neg hqp, if_pos rfl]
+    · rw [hl, noLab_iff_cnt.mp h2, noLab_iff_cnt.mp h5, ite_eq_right h7, ite_eq_right hqp, ite_eq_left rfl]
     · have e : l.1 = q.1 := by rw [hl]; rfl
-      rw [e, noLab_iff_cnt.mp h3, noLab_iff_cnt.mp h6, if_neg h8, if_neg h9, if_pos rfl]
+      rw [e, noLab_iff_cnt.mp h3, noLab_iff_cnt.mp h6, ite_eq_right h8, ite_eq_right h9, ite_eq_left rfl]
   refine (WEq.of_eq (by simp)).trans (c1.trans ((WEq.of_eq (by simp)).trans (c2.trans (WEq.of_eq ?_))))
   simp [holB]
 
@@ -263,10 +264,10 @@ theorem peel_c (a b : ℕ) (c : ℕ) : ∀ (Z : List Letter) (c₀ : ℕ), TL c�
     have hL' : LabGe Z (k + 1) := hL
     have hA : holeA a k = (4 * k + 1, true) := by
       simp only [holeA]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     have hB : holeB a b k = (4 * k + 2, true) := by
       simp only [holeB]
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     have l1 := cross_label (c := 4 * k) hF hL' (by omega) (by omega)
     have l2 := cross_label (c := 4 * k + 1) hF hL' (by omega) (by omega)
     have l3 := cross_label (c := 4 * k + 2) hF hL' (by omega) (by omega)
@@ -318,10 +319,10 @@ theorem peel_b (a b : ℕ) (b' : ℕ) : b' ≤ b → ∀ (Y Z : List Letter) (b�
       · exact hZ' l hl
     have hA : holeA a k = (4 * k + 1, true) := by
       simp only [holeA]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     have hB : holeB a b k = linv (4 * k + 1, true) := by
       simp only [holeB]
-      rw [if_neg (by omega), if_pos (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_left (by omega)]
       rfl
     have l1 := cross_label (c := 4 * k) hF hH (by omega) (by omega)
     have l2 := cross_label (c := 4 * k + 1) hF hH (by omega) (by omega)
@@ -373,17 +374,17 @@ theorem peel_a (a b : ℕ) (a' : ℕ) : a' ≤ a → ∀ (X T : List Letter) (a�
       · exact hTl l hl
     have hA : holeA a k = (4 * k + 1, true) := by
       simp only [holeA]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     have hB : holeB a b k = (4 * k + 2, true) := by
       simp only [holeB]
-      rw [if_pos (by omega), if_pos (by omega)]
+      rw [ite_eq_left (by omega), ite_eq_left (by omega)]
     have hA' : holeA a (k + 1) = (4 * k + 2, true) := by
       simp only [holeA]
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       simp
     have hB' : holeB a b (k + 1) = (4 * k + 1, true) := by
       simp only [holeB]
-      rw [if_pos (by omega), if_neg (by omega)]
+      rw [ite_eq_left (by omega), ite_eq_right (by omega)]
       simp
     have e : fw a b (k + 2) = linv (4 * k + 1, true) :: linv (segL (k + 1)) :: linv (4 * k + 2, true) ::
         linv (segL k) :: fw a b k ++ segL k :: (4 * k + 1, true) :: segL (k + 1) :: (4 * k + 2, true) :: [] := by
@@ -417,8 +418,8 @@ theorem peel_a (a b : ℕ) (a' : ℕ) : a' ≤ a → ∀ (X T : List Letter) (a�
     have hL : LabGe (hndB (linv (segL k)) (segL (k + 1)) ++ X) k := by
       intro l hl
       rcases List.mem_append.mp hl with hl | hl
-      · simp only [hndB, List.mem_cons, List.not_mem_nil, or_false, linv_linv, segL, linv] at hl
-        rcases hl with rfl | rfl | rfl | rfl <;> simp <;> omega
+      · simp only [hndB, List.mem_cons, List.not_mem_nil, or_false, segL, linv] at hl
+        rcases hl with rfl | rfl | rfl | rfl <;> simp
       · have := hX l hl
         omega
     obtain ⟨X', a1, a2, a3⟩ := ih (by omega) _ T (a₀ + 1) hH' hT hd' hL (hTl.mono (by omega))
@@ -454,14 +455,14 @@ theorem labels_mod (a b k : ℕ) : (∀ l ∈ pw a k, l.1 % 4 ≠ 3) ∧ ∀ l �
       · exact ih.1 l hl
       · simp [segL]
       · simp only [holeA]
-        split_ifs <;> simp <;> omega
+        split_ifs <;> simp
     · intro l hl
       simp only [qw, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hl
       rcases hl with hl | rfl | rfl
       · exact ih.2 l hl
       · simp [segL]
       · simp only [holeB]
-        split_ifs <;> simp <;> omega
+        split_ifs <;> simp
 
 theorem dW_rev_right (a c : List Letter) : PEq.{uu} (dW c a) (dW c (winv a)) :=
   peq_rev (finW_sW c) 1 a

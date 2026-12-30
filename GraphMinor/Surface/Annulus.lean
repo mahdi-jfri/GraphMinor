@@ -40,7 +40,7 @@ theorem exists_bdMatch_of_family {ι : Type*} [Finite ι] {a a' : ι → 𝕀 �
     let h : ℂ → ℂ := fun z => if hz : ∃ p : ι × 𝕀, a p.1 p.2 = z then a' hz.choose.1 hz.choose.2 else 0
     have hv : ∀ i s, h (a i s) = a' i s := fun i s => by
       have hz : ∃ p : ι × 𝕀, a p.1 p.2 = a i s := ⟨(i, s), rfl⟩
-      simp only [h, dif_pos hz]
+      simp only [h, dite_eq_left hz]
       exact h1 _ _ _ _ hz.choose_spec
     refine ⟨h, ?_, hv⟩
     refine (locallyFinite_of_finite _).continuousOn_iUnion
@@ -109,20 +109,20 @@ theorem paste_cut {F F' : Set ℂ} {a b e a' b' e' : 𝕀 → ℂ} (c : IsCut F 
     rw [m₁.leftInvOn (heA hw), h₁ hw, m₂.leftInvOn (heB hw)]
   let Θ : ℂ → ℂ := fun z => if z ∈ A then Θ₁ z else Θ₂ z
   let Θ' : ℂ → ℂ := fun z => if z ∈ A' then Θ₁' z else Θ₂' z
-  have hΘA : EqOn Θ Θ₁ A := fun z hz => if_pos hz
+  have hΘA : EqOn Θ Θ₁ A := fun z hz => ite_eq_left hz
   have hΘB : EqOn Θ Θ₂ B := fun z hz => by
     by_cases h : z ∈ A
-    · have : Θ z = Θ₁ z := if_pos h
+    · have : Θ z = Θ₁ z := ite_eq_left h
       rw [this]
       exact h₁ (hm ⟨h, hz⟩)
-    · exact if_neg h
-  have hΘA' : EqOn Θ' Θ₁' A' := fun z hz => if_pos hz
+    · exact ite_eq_right h
+  have hΘA' : EqOn Θ' Θ₁' A' := fun z hz => ite_eq_left hz
   have hΘB' : EqOn Θ' Θ₂' B' := fun z hz => by
     by_cases h : z ∈ A'
-    · have : Θ' z = Θ₁' z := if_pos h
+    · have : Θ' z = Θ₁' z := ite_eq_left h
       rw [this]
       exact hinv (hm' ⟨h, hz⟩)
-    · exact if_neg h
+    · exact ite_eq_right h
   have hc : ContinuousOn Θ (closedInner F) := by
     rw [← hu]
     exact ContinuousOn.union_of_isClosed ((m₁.2.2.2.2.1).congr hΘA) ((m₂.2.2.2.2.1).congr hΘB) hA hB

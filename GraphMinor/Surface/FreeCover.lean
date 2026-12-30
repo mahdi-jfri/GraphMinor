@@ -75,7 +75,7 @@ theorem cocycle_of_cover_aux [UniformSpace Z] [CompactSpace Z] [T2Space Z] [Topo
   have hφ : ∀ x y s, (τ s (σ x), σ y) ∈ V → φ x y = s := by
     intro x y s h
     have hex : ∃ s, (τ s (σ x), σ y) ∈ V := ⟨s, h⟩
-    simp only [φ, hex, dif_pos]
+    simp only [φ, hex, dite_eq_left]
     exact huniq hex.choose_spec h
   let N : Set (Y × Y) := {p | ∃ z z', q z = p.1 ∧ q z' = p.2 ∧ (z, z') ∈ V}
   have hNex : ∀ x y, (x, y) ∈ N → ∃ s, (τ s (σ x), σ y) ∈ V := by

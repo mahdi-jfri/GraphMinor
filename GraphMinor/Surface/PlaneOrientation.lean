@@ -372,11 +372,11 @@ theorem turn_eq_of_nested {Δ₂ : Set ℂ} (hΔ₂ : IsClosedDisc Δ₂) (G₁ 
     simpa using hx
   have hp0 : p 0 = G₁ 0 := by
     simp only [p, p₁]
-    rw [if_pos (by norm_num), mul_zero, hcl0]
+    rw [ite_eq_left (by norm_num), mul_zero, hcl0]
     simp
   have hp1 : p 1 = G₂ ((R' : ℂ) * x₂) := by
     simp only [p, p₂]
-    rw [if_neg (by norm_num)]
+    rw [ite_eq_right (by norm_num)]
     have e1 : (2 : ℝ) * 1 - 1 = 1 := by norm_num
     rw [e1, hcl1]
     congr 3
@@ -393,7 +393,7 @@ theorem turn_eq_of_nested {Δ₂ : Set ℂ} (hΔ₂ : IsClosedDisc Δ₂) (G₁ 
   have havoid : ∀ {y : ℂ}, y ∉ G₁ '' ball 0 1 → y ∈ Δ₂ → y ≠ G₁ x₁ → ∀ u, y ≠ p u := by
     intro y hy1 hy2 hy3 u he
     by_cases hu : u ≤ 1 / 2
-    · have e : p u = G₁ (((cl (2 * u) : ℝ) : ℂ) * x₁) := if_pos hu
+    · have e : p u = G₁ (((cl (2 * u) : ℝ) : ℂ) * x₁) := ite_eq_left hu
       rw [e] at he
       rcases (hcl' (2 * u)).2.lt_or_eq with h | h
       · refine hy1 ⟨_, ?_, he.symm⟩
@@ -402,7 +402,7 @@ theorem turn_eq_of_nested {Δ₂ : Set ℂ} (hΔ₂ : IsClosedDisc Δ₂) (G₁ 
         exact h
       · rw [h] at he
         exact hy3 (by simpa using he)
-    · have e : p u = G₂ (((1 + cl (2 * u - 1) * (R' - 1) : ℝ) : ℂ) * x₂) := if_neg hu
+    · have e : p u = G₂ (((1 + cl (2 * u - 1) * (R' - 1) : ℝ) : ℂ) * x₂) := ite_eq_right hu
       rw [e] at he
       have hc0 := (hcl' (2 * u - 1)).1
       rcases hc0.eq_or_lt with h | h
@@ -440,10 +440,10 @@ theorem discInt_eq_of_extension {Δ : Set ℂ} (G : ℂ ≃ₜ ℂ) {φ : Circle
     (hG : ∀ w : Circle, G w = φ w) (hr : range φ = discBd Δ) (hΔ : G '' closedBall 0 1 = Δ) :
     discInt Δ = G '' ball 0 1 := by
   have hb : discBd Δ = G '' sphere 0 1 := by rw [← hr, image_sphere_of_extension G hG]
-  rw [discInt, hb, ← hΔ, ← image_diff G.injective]
+  rw [discInt, hb, ← hΔ, ← image_sdiff G.injective]
   congr 1
   ext z
-  simp only [mem_diff, mem_closedBall_zero_iff, mem_sphere_zero_iff_norm, mem_ball_zero_iff]
+  simp only [Set.mem_sdiff, mem_closedBall_zero_iff, mem_sphere_zero_iff_norm, mem_ball_zero_iff]
   exact ⟨fun h => lt_of_le_of_ne h.1 h.2, fun h => ⟨h.le, h.ne⟩⟩
 
 /-- The turning of a closed curve does not depend on where it starts. -/

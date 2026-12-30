@@ -202,7 +202,7 @@ theorem curvesHomotopic_of_windingNumber_eq {f₀ f₁ : Curve ClosedCylinder}
   have h2pi : (2 * π : ℝ) ≠ 0 := by positivity
   have hend : cylinderAngleLift f₀ 1 = cylinderAngleLift f₁ 1 := by
     unfold windingNumber at hw
-    have hw' := (div_left_inj' h2pi).mp hw
+    have hw' := (div_left_inj₀ h2pi).mp hw
     linarith
   have hr_mem : ∀ p : unitInterval × unitInterval,
       (1 - (p.2 : ℝ)) * (f₀ p.1).1.1 + (p.2 : ℝ) * (f₁ p.1).1.1 ∈ Icc (1 : ℝ) 2 := by

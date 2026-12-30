@@ -90,7 +90,7 @@ theorem PEq.trans {W W' W'' : ℕ → List Letter} (h : PEq.{u} W W') (h' : PEq.
   fun T _ _ => (h T).trans (h' T)
 
 theorem IsPolyMap.peq {W W' : ℕ → List Letter} {θ : ℕ × ℂ → ℕ × ℂ} (hθ : IsPolyMap W W' θ)
-    (hW' : {i | W' i ≠ []}.Finite) : PEq.{u} W W' := fun T _ _ =>
+    (hW' : {i | W' i ≠ []}.Finite) : PEq.{u} W W' := fun _ _ _ =>
   ⟨fun ⟨_, hf⟩ => ⟨_, hf.of_map hθ⟩, fun ⟨_, hf⟩ => hf.map hθ hW'⟩
 
 /-- The families with finitely many words. -/
@@ -139,25 +139,25 @@ theorem isPolyMap_rot1 :
     intro j
     by_cases hj : j = i
     · subst hj
-      simp only [if_true]
+      simp only [ite_true]
       exact (Continuous.prodMk continuous_const (continuous_const.mul continuous_id)).continuousOn
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       exact (Continuous.prodMk continuous_const continuous_id).continuousOn
   · rintro ⟨j, z⟩ ⟨h1, h2⟩
     by_cases hj : j = i
     · subst hj
-      simp only [if_true]
+      simp only [ite_true]
       refine ⟨by simp, ?_⟩
       simp only [norm_mul, norm_per, one_mul]
       exact h2
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       refine ⟨?_, h2⟩
       simpa [update_ne hj] using h1
   · rintro ⟨j, z⟩ ⟨h1, h2⟩
     by_cases hj : j = i
     · subst hj
       refine ⟨(j, per n (-1) * z), ⟨by simp, by simpa [norm_per] using h2⟩, ?_⟩
-      simp only [if_true]
+      simp only [ite_true]
       rw [← mul_assoc, per_mul, add_neg_cancel]
       simp [per, cis']
     · refine ⟨(j, z), ⟨by simpa [update_ne hj] using h1, h2⟩, ?_⟩
@@ -166,22 +166,22 @@ theorem isPolyMap_rot1 :
     have h1 : j = j' := by
       by_cases hj : j = i <;> by_cases hj' : j' = i
       · rw [hj, hj']
-      · simp only [if_pos hj, if_neg hj', Prod.mk.injEq] at he
+      · simp only [ite_eq_left hj, ite_eq_right hj', Prod.mk.injEq] at he
         exact absurd he.1.symm hj'
-      · simp only [if_neg hj, if_pos hj', Prod.mk.injEq] at he
+      · simp only [ite_eq_right hj, ite_eq_left hj', Prod.mk.injEq] at he
         exact absurd he.1 hj
-      · simp only [if_neg hj, if_neg hj', Prod.mk.injEq] at he
+      · simp only [ite_eq_right hj, ite_eq_right hj', Prod.mk.injEq] at he
         exact he.1
     subst h1
     have h4 : z = z' := by
       by_cases hj : j = i
-      · simp only [if_pos hj, Prod.mk.injEq, true_and] at he
+      · simp only [ite_eq_left hj, Prod.mk.injEq, true_and] at he
         exact mul_left_cancel₀ (by
           intro h0
           have := norm_per (u.length + 1) 1
           rw [h0] at this
           simp at this) he
-      · simp only [if_neg hj, Prod.mk.injEq] at he
+      · simp only [ite_eq_right hj, Prod.mk.injEq] at he
         exact he.2
     rw [h4]
     exact .refl _
@@ -194,7 +194,7 @@ theorem isPolyMap_rot1 :
       · refine ⟨j, p + 1, ε, ?_, fun t _ => ?_⟩
         · rw [update_self, List.getElem?_cons_succ]
           rwa [List.getElem?_append_left hp] at h
-        · simp only [if_true]
+        · simp only [ite_true]
           rw [hlen1]
           simp only [sdPt, per_mul]
           congr 2
@@ -210,7 +210,7 @@ theorem isPolyMap_rot1 :
         refine ⟨j, 0, ε, ?_, fun t _ => ?_⟩
         · rw [update_self]
           simpa using h
-        · simp only [if_true]
+        · simp only [ite_true]
           rw [hlen1]
           simp only [sdPt, per_mul]
           rw [Prod.mk.injEq]
@@ -221,8 +221,8 @@ theorem isPolyMap_rot1 :
           rw [hn]
           push_cast
           ring
-    · refine ⟨j, p, ε, by rwa [update_ne hj] at h ⊢, fun t _ => ?_⟩
-      simp only [if_neg hj, update_ne hj]
+    · refine ⟨j, p, ε, by rw [update_ne hj] at h ⊢; assumption, fun t _ => ?_⟩
+      simp only [ite_eq_right hj, update_ne hj]
   · intro j p k ε h
     by_cases hj : j = i
     · subst hj
@@ -233,7 +233,7 @@ theorem isPolyMap_rot1 :
         refine ⟨j, u.length, ε, ?_, fun t _ => ?_⟩
         · rw [update_self, List.getElem?_append_right le_rfl]
           simpa using h
-        · simp only [if_true]
+        · simp only [ite_true]
           rw [hlen2]
           simp only [sdPt, per_mul]
           rw [Prod.mk.injEq]
@@ -250,14 +250,14 @@ theorem isPolyMap_rot1 :
         refine ⟨j, p, ε, ?_, fun t _ => ?_⟩
         · rw [update_self, List.getElem?_append_left hp]
           exact h
-        · simp only [if_true]
+        · simp only [ite_true]
           rw [hlen2]
           simp only [sdPt, per_mul]
           congr 2
           push_cast
           ring
-    · refine ⟨j, p, ε, by rwa [update_ne hj] at h ⊢, fun t _ => ?_⟩
-      simp only [if_neg hj, update_ne hj]
+    · refine ⟨j, p, ε, by rw [update_ne hj] at h ⊢; assumption, fun t _ => ?_⟩
+      simp only [ite_eq_right hj, update_ne hj]
   · intro _ _ _ _ _ _ _ _ h
     exact absurd h (notMem_empty _)
 
@@ -296,16 +296,16 @@ theorem isPolyMap_rev :
     intro j
     by_cases hj : j = i
     · subst hj
-      simp only [if_true]
+      simp only [ite_true]
       exact (Continuous.prodMk continuous_const Complex.continuous_conj).continuousOn
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       exact (Continuous.prodMk continuous_const continuous_id).continuousOn
   · rintro ⟨j, z⟩ ⟨h1, h2⟩
     by_cases hj : j = i
     · subst hj
-      simp only [if_true]
+      simp only [ite_true]
       refine ⟨by simpa [hne] using h1, by simpa using h2⟩
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       refine ⟨?_, h2⟩
       simpa [update_ne hj] using h1
   · rintro ⟨j, z⟩ ⟨h1, h2⟩
@@ -319,18 +319,18 @@ theorem isPolyMap_rev :
     have h1 : j = j' := by
       by_cases hj : j = i <;> by_cases hj' : j' = i
       · rw [hj, hj']
-      · simp only [if_pos hj, if_neg hj', Prod.mk.injEq] at he
+      · simp only [ite_eq_left hj, ite_eq_right hj', Prod.mk.injEq] at he
         exact absurd he.1.symm hj'
-      · simp only [if_neg hj, if_pos hj', Prod.mk.injEq] at he
+      · simp only [ite_eq_right hj, ite_eq_left hj', Prod.mk.injEq] at he
         exact absurd he.1 hj
-      · simp only [if_neg hj, if_neg hj', Prod.mk.injEq] at he
+      · simp only [ite_eq_right hj, ite_eq_right hj', Prod.mk.injEq] at he
         exact he.1
     subst h1
     have h4 : z = z' := by
       by_cases hj : j = i
-      · simp only [if_pos hj, Prod.mk.injEq, true_and] at he
+      · simp only [ite_eq_left hj, Prod.mk.injEq, true_and] at he
         exact (starRingEnd ℂ).injective he
-      · simp only [if_neg hj, Prod.mk.injEq] at he
+      · simp only [ite_eq_right hj, Prod.mk.injEq] at he
         exact he.2
     rw [h4]
     exact .refl _
@@ -346,9 +346,9 @@ theorem isPolyMap_rev :
         obtain ⟨a, b⟩ := l
         simp only [linv, Prod.mk.injEq] at hl'
         simp [← hl'.1, ← hl'.2]
-      · simp only [if_true, update_self, hlen, conj_sdPt hp]
-    · refine ⟨j, p, ε, by rwa [update_ne hj] at h ⊢, fun t _ => ?_⟩
-      simp only [if_neg hj, update_ne hj]
+      · simp only [ite_true, update_self, hlen, conj_sdPt hp]
+    · refine ⟨j, p, ε, by rw [update_ne hj] at h ⊢; assumption, fun t _ => ?_⟩
+      simp only [ite_eq_right hj, update_ne hj]
   · intro j p k ε h
     by_cases hj : j = i
     · subst hj
@@ -359,11 +359,11 @@ theorem isPolyMap_rev :
       refine ⟨j, w.length - 1 - p, !ε, ?_, fun t _ => ?_⟩
       · rw [update_self, hget _ hq, hq', h]
         simp [linv]
-      · simp only [if_true, update_self, hlen]
+      · simp only [ite_true, update_self, hlen]
         rw [conj_sdPt hq, hq']
         simp
-    · refine ⟨j, p, ε, by rwa [update_ne hj] at h ⊢, fun t _ => ?_⟩
-      simp only [if_neg hj, update_ne hj]
+    · refine ⟨j, p, ε, by rw [update_ne hj] at h ⊢; assumption, fun t _ => ?_⟩
+      simp only [ite_eq_right hj, update_ne hj]
   · intro _ _ _ _ _ _ _ _ h
     exact absurd h (notMem_empty _)
 
@@ -379,6 +379,7 @@ variable {W : ℕ → List Letter} {i j : ℕ} {u v : List Letter} {y : ℕ}
 /-- The values of the map of discs of a cut, on the sides. -/
 theorem up_side {a l : ℕ} (ha : 0 < a) {p : ℕ} (hp : p < l) (ε : Bool) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     upLoop a l (a + p + if ε then t else 1 - t) = cis' (Real.pi * (p + if ε then t else 1 - t) / l) := by
+  let _ := hp
   have hs : 0 ≤ if ε then t else 1 - t := by
     cases ε
     · simp [ht.2]
@@ -393,7 +394,7 @@ noncomputable def sv (ε : Bool) (t : ℝ) : ℝ := if ε then t else 1 - t
 
 theorem sv_mem (ε : Bool) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : sv ε t ∈ Icc (0 : ℝ) 1 := by
   cases ε
-  · simp only [sv, Bool.false_eq_true, if_false]
+  · simp only [sv, Bool.false_eq_true, ite_false]
     exact ⟨by linarith [ht.2], by linarith [ht.1]⟩
   · simpa [sv] using ht
 
@@ -695,9 +696,7 @@ theorem exists_isPolyMap_cut (e : Bool) (hij : j ≠ i) (hWj : W j = []) (hu : u
       rwa [e5 s h1, ← e3 s h1 h2] at this
   · rintro ⟨s, z⟩ hz ⟨s', z'⟩ hz' he
     by_cases h1 : s = i <;> by_cases h2 : s = j <;> by_cases h3 : s' = i <;> by_cases h4 : s' = j
-    all_goals first
-      | (exfalso; subst_vars; exact hij rfl)
-      | skip
+    all_goals try (exfalso; subst_vars; exact hij rfl)
     · subst h1 h3
       rw [θi, θi] at he
       have := hinj₁ (hball hz) (hball hz') (neg_injective (hinjΨ (hDΦ₁ _ (hball hz)).1 (hDΦ₁ _ (hball hz')).1

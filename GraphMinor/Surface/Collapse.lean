@@ -221,10 +221,10 @@ theorem exists_ball_collapse {a : ℝ} (ha : 1 < a) :
       apply Complex.ext
       · have := congrArg Complex.re h
         simp only [j, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, add_zero] at this
-        exact (div_left_inj' ha0.ne').mp this
+        exact (div_left_inj₀ ha0.ne').mp this
       · have := congrArg Complex.im h
         simp only [j, add_im, ofReal_im, mul_im, I_re, mul_zero, ofReal_re, I_im, mul_one, zero_add, add_zero] at this
-        exact (div_left_inj' hbpos.ne').mp this
+        exact (div_left_inj₀ hbpos.ne').mp this
     rcases jou_fibre h0 h0' hjj with h1 | h1
     · subst h1
       exact ⟨rfl, .inl rfl⟩
@@ -328,7 +328,7 @@ theorem exists_ball_collapse {a : ℝ} (ha : 1 < a) :
     rw [hcj w hw, hcj w' hw'] at he
     have h1 : ‖w‖ = ‖w'‖ := by
       have := congrArg norm he
-      rw [hκnorm w hw, hκnorm w' hw', div_left_inj' hR1'.ne'] at this
+      rw [hκnorm w hw, hκnorm w' hw', div_left_inj₀ hR1'.ne'] at this
       linarith
     have h2 : ((‖w‖ - 1) / (R - 1) : ℝ) ≠ 0 := by
       intro h3
@@ -340,7 +340,7 @@ theorem exists_ball_collapse {a : ℝ} (ha : 1 < a) :
       exact_mod_cast norm_ne_zero_iff.mpr (hA0 w hw)
     simp only [κ, ← h1] at he
     have h3 := mul_left_cancel₀ (by exact_mod_cast h2) he
-    rw [div_left_inj' ht] at h3
+    rw [div_left_inj₀ ht] at h3
     rw [h3]
   · intro v hv
     have hvn : ‖v‖ ≤ 1 := mem_closedBall_zero_iff.mp hv

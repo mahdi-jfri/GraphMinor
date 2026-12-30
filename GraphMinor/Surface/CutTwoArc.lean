@@ -81,9 +81,9 @@ theorem two_gl (L₀ : ArcLift ψ F a₀ ξ η) (hψc : Continuous ψ) (hsurj : 
   have hq : (A ++ (q, true) :: B)[A.length]? = some (q, true) := by simp
   refine glue_two L₀ hψc hsurj (ζ := fun t => (ρ₂ t).1) hp1 hc1 hc2 hdis (presents_dW hne (by simp) hdis hd hU h₁ h₂) rfl
     (fun t ht => ?_) (fun t ht => ?_) he₂
-  · simp only [glW, if_true]
+  · simp only [glW, ite_true]
     rw [hs₁.at_word hp1 hc1 t ht, he₁ t ht]
-  · simp only [glW, one_ne_zero, if_false]
+  · simp only [glW, one_ne_zero, ite_false]
     rw [hs₂.at_word hq hc2 t ht]
 
 end
@@ -174,7 +174,7 @@ theorem arc_comps_aux (hS : IsSurface Y) (L₀ : ArcLift ψ F a₀ ξ η) (hψc 
       exact noLab_iff_cnt.mpr c1')
   have hcq : cnt ([((tL a₂ b₂ j).1 + M, true)] ++ ((rL a₂ b₂ j).1 + M, true) ::
         ((frL a₂ b₂ c₂ + M, true) :: ((tL a₂ b₂ j).1 + M, false) :: shW M (rW a₂ b₂ c₂ L₂))) ((rL a₂ b₂ j).1 + M) = 1 := by
-    simp only [List.cons_append, List.nil_append, cnt_cons, tL, rL, frL, Prod.fst, c5]
+    simp only [List.cons_append, List.nil_append, cnt_cons, tL, rL, frL, c5]
     split_ifs <;> omega
   obtain ⟨p7, p8⟩ := two_gl L' hψc hsurj hd hU (p₁ := 1) (u := wArc₁ a₁ b₁ c₁ i L₁) (p := (rL a₁ b₁ i).1) (σ := σ) rfl
     (by simp only [wArc₁]; ct) hcq (by

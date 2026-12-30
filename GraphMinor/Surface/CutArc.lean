@@ -22,11 +22,13 @@ local notation "𝕀" => unitInterval
 
 variable {S S' : Type u} [TopologicalSpace S] [TopologicalSpace S'] [T2Space S'] {ψ : S' → S}
 
-theorem LiftPair.swap {Z : Set S} {u v : S} {X Y : Set S'} (h : LiftPair ψ Z u v X Y) : LiftPair ψ Z v u X Y := by
+theorem LiftPair.swap {S S' : Type u} [TopologicalSpace S] [TopologicalSpace S'] [T2Space S'] {ψ : S' → S}
+    {Z : Set S} {u v : S} {X Y : Set S'} (h : LiftPair ψ Z u v X Y) : LiftPair ψ Z v u X Y := by
   obtain ⟨x0, x1, y0, y1, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := h
   exact ⟨x1, x0, y1, y0, h1.symm, h2.symm, h3, h4, h5, h6, h9, h10, h7, h8⟩
 
-theorem LiftPair.ncard {Z : Set S} {u v : S} {X Y : Set S'} (h : LiftPair ψ Z u v X Y) {x : S} (hx : x ∈ Z) :
+theorem LiftPair.ncard {S S' : Type u} [TopologicalSpace S] [TopologicalSpace S'] [T2Space S'] {ψ : S' → S}
+    {Z : Set S} {u v : S} {X Y : Set S'} (h : LiftPair ψ Z u v X Y) {x : S} (hx : x ∈ Z) :
     (ψ ⁻¹' {x}).encard = 2 ∧ (ψ ⁻¹' {x}).ncard = 2 := by
   obtain ⟨x0, x1, y0, y1, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := h
   obtain ⟨a, ha, rfl⟩ := h5.surjOn hx
@@ -239,7 +241,7 @@ theorem exists_word_edges (hS : IsSurface S₁) [ConnectedSpace S₁] {V : Set S
 /-- A space presented by the cut word, in the universe of the surface. -/
 theorem exists_cut_presented {W : ℕ → List Letter} (hW : FinW W) (hP : IsPaired W) (hne : (Dsk W).Nonempty) :
     ∃ (Y : Type u) (_ : TopologicalSpace Y) (_ : T2Space Y) (g : ℕ × ℂ → Y), Presents W g := by
-  haveI := t2Space_wordSpace hW hP
+  have := t2Space_wordSpace hW hP
   let e : WordSpace W ≃ₜ ULift.{u} (WordSpace W) := Homeomorph.ulift.symm
   exact ⟨ULift.{u} (WordSpace W), inferInstance, e.symm.isEmbedding.t2Space, _, presents_comp (presents_wordMap hne) e⟩
 
@@ -278,11 +280,11 @@ theorem exists_cut_of_chain {W : ℕ → List Letter} {f : ℕ × ℂ → S₁} 
   have e1 := (hs p hp).2.2
   cases hε : ε p
   · rw [hε] at e0 e1
-    simp only [Bool.false_eq_true, if_false] at e0 e1
+    simp only [Bool.false_eq_true, ite_false] at e0 e1
     rw [e0, e1]
     exact ⟨X, X', hX.swap⟩
   · rw [hε] at e0 e1
-    simp only [if_true] at e0 e1
+    simp only [ite_true] at e0 e1
     rw [e0, e1]
     exact ⟨X, X', hX⟩
 
@@ -297,7 +299,8 @@ theorem chain_mono' {t : ℕ → ℝ} {m : ℕ} (hlt : ∀ p < m, t p < t (p + 1
   · exact (chain_mono hlt h hk).le
 
 /-- The lifts of the edges of a chain fit together. -/
-theorem chain_fold {S' : Type u} [TopologicalSpace S'] [T2Space S'] {ψ : S' → S₁} {ι : ℝ → S₁} {t : ℕ → ℝ} {ss : ℕ → Set S₁}
+theorem chain_fold {S₁ : Type u} [TopologicalSpace S₁] [T2Space S₁]
+    {S' : Type u} [TopologicalSpace S'] [T2Space S'] {ψ : S' → S₁} {ι : ℝ → S₁} {t : ℕ → ℝ} {ss : ℕ → Set S₁}
     {m : ℕ} (hlt : ∀ p < m, t p < t (p + 1)) (h0 : t 0 = 0) (hss : ∀ p < m, ss p = ι '' Icc (t p) (t (p + 1)))
     (hlift : ∀ p < m, ∃ X X', LiftPair ψ (ss p) (ι (t p)) (ι (t (p + 1))) X X') {n : ℕ} (hn : 0 < n) (hnm : n ≤ m)
     (hι : InjOn ι (Icc 0 (t n))) : ∃ X X', LiftPair ψ (ι '' Icc 0 (t n)) (ι 0) (ι (t n)) X X' := by

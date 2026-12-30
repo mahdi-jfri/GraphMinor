@@ -230,9 +230,9 @@ theorem exists_cocycle {Y : Type u} [TopologicalSpace Y] [T2Space Y] [Finite A] 
     let P : ℂ → Z := fun z => if h : z ∈ closedBall (0 : ℂ) 1 then mk (⟨(0, z), hba z h⟩, 0) else
       mk (⟨(0, 0), hba 0 (by simp)⟩, 0)
     have hP : ∀ z (h : z ∈ closedBall (0 : ℂ) 1), P z = mk (⟨(0, z), hba z h⟩, 0) := fun z h => by
-      simp only [P, h, dif_pos]
+      simp only [P, h, dite_eq_left]
     have hPc : ContinuousOn P (closedBall 0 1) := by
-      rw [continuousOn_iff_continuous_restrict]
+      rw [continuousOn_iff_continuous_domRestrict]
       have e : (closedBall (0 : ℂ) 1).domRestrict P = mk ∘ fun z : closedBall (0 : ℂ) 1 => (⟨(0, z.1), hba z.1 z.2⟩, 0) := by
         funext z
         exact hP z.1 z.2
@@ -275,20 +275,20 @@ theorem exists_cocycle {Y : Type u} [TopologicalSpace Y] [T2Space Y] [Finite A] 
       mk (⟨_, hm d hd u⟩, g (spt W d.1 d.2 u)) ∈ K := by
     intro d hd u hu
     refine mem_biUnion hd ⟨u, hu, ?_⟩
-    simp only [hm d hd u, dif_pos, hc d hd u hu]
+    simp only [hm d hd u, dite_eq_left, hc d hd u hu]
   have hKform : ∀ z ∈ K, ∃ a : Dsk W, z = mk (a, g a.1) := by
     intro z hz
     obtain ⟨d, hd, u, hu, rfl⟩ := mem_iUnion₂.mp hz
     refine ⟨⟨_, hm d hd u⟩, ?_⟩
-    simp only [hm d hd u, dif_pos, hc d hd u hu]
+    simp only [hm d hd u, dite_eq_left, hc d hd u hu]
   have hK : IsCompact K := by
     refine (finite_freeSides hW).isCompact_biUnion fun d hd => ?_
     refine isCompact_Icc.image_of_continuousOn ?_
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     have e : (Icc (0 : ℝ) 1).domRestrict (fun u : ℝ => if h : spt W d.1 d.2 u ∈ Dsk W then mk (⟨_, h⟩, c d)
         else mk (l (f (0, 0)), 0)) = mk ∘ fun u : Icc (0 : ℝ) 1 => (⟨_, hm d hd u.1⟩, c d) := by
       funext u
-      simp only [Set.domRestrict_apply, hm d hd u.1, dif_pos, Function.comp]
+      simp only [Set.domRestrict_apply, hm d hd u.1, dite_eq_left, Function.comp]
     rw [e]
     refine hmk.comp (Continuous.prodMk (Continuous.subtype_mk ?_ _) continuous_const)
     unfold spt

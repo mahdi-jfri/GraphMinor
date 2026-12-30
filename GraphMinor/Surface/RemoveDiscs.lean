@@ -75,8 +75,8 @@ theorem remove_discs (hS : IsSurface S) (hb : ∀ x : S, IsInteriorPoint x) [Con
       ConnectedSpace ↥(⋃ i, discInt (P i))ᶜ ∧ cuffs ↥(⋃ i, discInt (P i))ᶜ = range fun i => (Subtype.val ⁻¹' discBd (P i) : Set ↥(⋃ i, discInt (P i))ᶜ) := by
   classical
   have hman : ∀ x : S, IsManifoldPoint x := hS.2.2
-  haveI : CompactSpace S := hS.1
-  haveI : T2Space S := hS.2.1
+  have : CompactSpace S := hS.1
+  have : T2Space S := hS.2.1
   have hint : ∀ i, ∀ x ∈ discBd (P i), IsInteriorPoint x := fun i x _ => hb x
   have hPc : ∀ i, IsClosed (P i) := fun i => (hP i).isClosed
   have hopen : IsOpen (⋃ i, discInt (P i)) := isOpen_iUnion fun i => (hP i).isOpen_discInt hman
@@ -140,7 +140,7 @@ theorem remove_discs (hS : IsSurface S) (hb : ∀ x : S, IsInteriorPoint x) [Con
         exact Or.inr hxi
       exact hy (IsInteriorPoint.congr_local (W := W i) (hWo i) (hW i) rfl (hPW (hdB i hxi)) hi)
   have hsurf : IsSurface ↥X := by
-    haveI : CompactSpace ↥X := isCompact_iff_compactSpace.mp hXc.isCompact
+    have : CompactSpace ↥X := isCompact_iff_compactSpace.mp hXc.isCompact
     refine ⟨inferInstance, inferInstance, fun x => ?_⟩
     by_cases hi : ∃ i, x.1 ∈ P i
     · obtain ⟨i, hi⟩ := hi
@@ -154,7 +154,7 @@ theorem remove_discs (hS : IsSurface S) (hb : ∀ x : S, IsInteriorPoint x) [Con
     · obtain ⟨i⟩ := hι
       obtain ⟨z, hz⟩ := hne i
       exact ⟨z, hBX hz⟩
-    · haveI : IsEmpty ι := not_nonempty_iff.mp hι
+    · have : IsEmpty ι := not_nonempty_iff.mp hι
       obtain ⟨z⟩ : Nonempty S := inferInstance
       exact ⟨z, by simp [hX]⟩
   have hcon : ConnectedSpace ↥X := by

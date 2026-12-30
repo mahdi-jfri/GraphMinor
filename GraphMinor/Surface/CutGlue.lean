@@ -70,7 +70,7 @@ theorem unique_of_cnt {w : List Letter} {k p q : ℕ} {e e' : Bool} (hc : cnt w 
         have h4 : 0 < cnt w k := by
           have := cnt_pos (List.mem_of_getElem? h2)
           simpa using this
-        rw [if_pos (by rw [h3])] at hc
+        rw [ite_eq_left (by rw [h3])] at hc
         omega
     | succ p =>
       cases q with
@@ -80,7 +80,7 @@ theorem unique_of_cnt {w : List Letter} {k p q : ℕ} {e e' : Bool} (hc : cnt w 
         have h4 : 0 < cnt w k := by
           have := cnt_pos (List.mem_of_getElem? h1)
           simpa using this
-        rw [if_pos (by rw [h3])] at hc
+        rw [ite_eq_left (by rw [h3])] at hc
         omega
       | succ q =>
         rw [List.getElem?_cons_succ] at h1 h2
@@ -110,6 +110,7 @@ theorem glue_word {S' S : Type*} [TopologicalSpace S'] [TopologicalSpace S] {ψ 
     (hg : Presents (sW (A ++ (q, true) :: B)) g) (hsξ : SideVal (sW (A ++ (q, true) :: B)) g p ξ) {ζ : ℝ → S'}
     (hsη : SideVal (sW (A ++ (q, true) :: B)) g q ζ) (hζ : ∀ u ∈ Icc (0 : ℝ) 1, ζ (ofs σ u) = η u) :
     Presents (sW (A ++ (p, σ) :: B)) (ψ ∘ g) ∧ SideVal (sW (A ++ (p, σ) :: B)) (ψ ∘ g) p a := by
+  let _ := hpq
   set w := A ++ (q, true) :: B with hw
   set w₁ := A ++ (p, σ) :: B with hw₁
   have hl : w₁.length = w.length := by simp [hw, hw₁]
@@ -227,14 +228,16 @@ theorem lin_zero (p q : ℝ) : lin p q 0 = p := by simp [lin]
 theorem lin_one (p q : ℝ) : lin p q 1 = q := by simp [lin]
 
 theorem lin_mem {p q u : ℝ} (h : p ≤ q) (hu : u ∈ Ioo (0 : ℝ) 1) (hlt : p < q) : lin p q u ∈ Ioo p q := by
+  let _ := h
   unfold lin
   constructor <;> nlinarith [hu.1, hu.2]
 
 /-- A lift of an injective path stays below a full turn. -/
 theorem lift_lt_add_one {m : ℝ → ℝ} (hc : ContinuousOn m (Icc 0 1)) (hm : StrictMonoOn m (Icc 0 1))
     (hi : InjOn (fun u => ee (m u)) (Icc 0 1)) : m 1 < m 0 + 1 := by
+  let _ := hm
   by_contra h
-  push_neg at h
+  push Not at h
   have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   obtain ⟨v, hv, he⟩ := intermediate_value_Icc zero_le_one hc (show m 0 + 1 ∈ Icc (m 0) (m 1) from ⟨by linarith, h⟩)
   have h1 : ee (m v) = ee (m 0) := by
@@ -248,6 +251,8 @@ theorem lift_lt_add_one {m : ℝ → ℝ} (hc : ContinuousOn m (Icc 0 1)) (hm : 
 theorem exists_shift {m n : ℝ → ℝ} (hc : ContinuousOn m (Icc 0 1)) (hn : ContinuousOn n (Icc 0 1)) (hm : m 0 ≤ m 1)
     (hmn : n 0 ≤ n 1) (hd : ∀ u ∈ Icc (0 : ℝ) 1, ∀ v ∈ Icc (0 : ℝ) 1, ee (m u) ≠ ee (n v)) :
     ∃ k : ℤ, m 1 < n 0 + k ∧ n 1 + k < m 0 + 1 := by
+  let _ := hm
+  let _ := hmn
   have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   set k := ⌈m 0 - n 0⌉ with hk
@@ -259,11 +264,11 @@ theorem exists_shift {m n : ℝ → ℝ} (hc : ContinuousOn m (Icc 0 1)) (hn : C
     linarith
   refine ⟨k, ?_, ?_⟩
   · by_contra h
-    push_neg at h
+    push Not at h
     obtain ⟨v, hv, he⟩ := intermediate_value_Icc zero_le_one hc (show n 0 + k ∈ Icc (m 0) (m 1) from ⟨h2, h⟩)
     exact hd v hv 0 h0 (by rw [he, ee_add_int])
   · by_contra h
-    push_neg at h
+    push Not at h
     have hc' : ContinuousOn (fun u => n u + (k : ℝ)) (Icc 0 1) := hn.add continuousOn_const
     obtain ⟨v, hv, he⟩ := intermediate_value_Icc zero_le_one hc'
       (show m 0 + 1 ∈ Icc (n 0 + k) (n 1 + k) from ⟨h3.le, h⟩)

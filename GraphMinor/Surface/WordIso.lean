@@ -113,7 +113,7 @@ theorem iso_hnd {u v u' v' : Letter} (h : u.1 ≠ v.1) (h' : u'.1 ≠ v'.1) : Is
     have ha' : a' ≠ c' := h'
     rcases hl with rfl | rfl | rfl | rfl <;> rcases hl' with rfl | rfl | rfl | rfl <;>
       simp_all
-  · simp only [hndB, linv, List.map_cons, List.map_nil, if_true, if_neg h2]
+  · simp only [hndB, linv, List.map_cons, List.map_nil, ite_true, ite_eq_right h2]
     cases b <;> cases b' <;> cases d <;> cases d' <;> simp
 
 theorem iso_cap (y y' : Letter) : Iso [y, y] [y', y'] := by
@@ -138,7 +138,7 @@ theorem iso_hol {u v u' v' : Letter} (h : u.1 ≠ v.1) (h' : u'.1 ≠ v'.1) : Is
     simp only [holB, linv, List.mem_cons, List.not_mem_nil, or_false] at hl hl'
     have ha' : a' ≠ c' := h'
     rcases hl with rfl | rfl | rfl <;> rcases hl' with rfl | rfl | rfl <;> simp_all
-  · simp only [holB, linv, List.map_cons, List.map_nil, if_true, if_neg h2]
+  · simp only [holB, linv, List.map_cons, List.map_nil, ite_true, ite_eq_right h2]
     cases b <;> cases b' <;> cases d <;> cases d' <;> simp
 
 theorem HL.iso {a : ℕ} {X X' : List Letter} (h : HL a X) (h' : HL a X') : Iso X X' := by

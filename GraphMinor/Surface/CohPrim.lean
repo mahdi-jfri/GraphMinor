@@ -156,17 +156,17 @@ def rep (a b c k : ℕ) : ℕ :=
 theorem lab_rep {k : ℕ} (hk : k ≤ 2 * a + b + 2 * c) : lab a b c (rep a b c k) = k := by
   unfold rep
   by_cases h1 : k < 2 * a
-  · rw [if_pos h1, lab_h (by omega) (by omega)]
+  · rw [ite_eq_left h1, lab_h (by omega) (by omega)]
     omega
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   by_cases h2 : k < 2 * a + b
-  · rw [if_pos h2, ← add_zero (4 * a + 2 * (k - 2 * a)), lab_c (by omega) (by omega)]
+  · rw [ite_eq_left h2, ← add_zero (4 * a + 2 * (k - 2 * a)), lab_c (by omega) (by omega)]
     omega
-  rw [if_neg h2]
+  rw [ite_eq_right h2]
   by_cases h3 : k < 2 * a + b + 2 * c
-  · rw [if_pos h3, lab_t (by omega) (by omega)]
+  · rw [ite_eq_left h3, lab_t (by omega) (by omega)]
     omega
-  · rw [if_neg h3, ← add_zero (4 * a + 2 * b + 3 * c), lab_l]
+  · rw [ite_eq_right h3, ← add_zero (4 * a + 2 * b + 3 * c), lab_l]
     omega
 
 theorem rep_lt {k : ℕ} (hk : k ≤ 2 * a + b + 2 * c) : rep a b c k < 4 * a + 2 * b + 3 * c + 2 := by
@@ -195,8 +195,8 @@ theorem cor_succ_eq {g : ℂ → A} (p : ℕ) :
     g (cor a b c (p + 1)) - g (cor a b c p) = if sgn a b c p then volt a b c g p else - volt a b c g p := by
   unfold volt en st
   by_cases h : sgn a b c p
-  · rw [if_pos h, if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h, ite_eq_right h]
     abel
 
 /-- The values of a primitive at the corners are sums along the word. -/
@@ -211,9 +211,9 @@ theorem g_cor {φ : Y → Y → A} {g : ℂ → A} (hf : Presents (sW (ew a b c)
     rw [sub_eq_iff_eq_add] at h2
     rw [h2, h1, Sm_succ, lv]
     by_cases h : sgn a b c j
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       abel
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       abel
 
 theorem cor_last (a b c : ℕ) : cor a b c (4 * a + 2 * b + 3 * c + 2) = cor a b c 0 := by
@@ -258,9 +258,9 @@ theorem loop_cor (hf : Presents (sW (ew a b c)) f) {p : ℕ} (hp : p < 4 * a + 2
     have hp0 := pair_cor hf (p := 4 * a + 2 * i + 0) (q := 4 * a + 2 * i + 1) (by omega) (by omega) (by omega)
       (by rw [lab_c hi (by omega), lab_c hi (by omega)])
     have s0 : ∀ δ, δ < 2 → st a b c (4 * a + 2 * i + δ) = 4 * a + 2 * i + δ := fun δ h => by
-      simp only [st, sgn_c hi h, if_true]
+      simp only [st, sgn_c hi h, ite_true]
     have e0 : ∀ δ, δ < 2 → en a b c (4 * a + 2 * i + δ) = 4 * a + 2 * i + δ + 1 := fun δ h => by
-      simp only [en, sgn_c hi h, if_true]
+      simp only [en, sgn_c hi h, ite_true]
     rw [s0 0 (by omega), s0 1 (by omega), e0 0 (by omega), e0 1 (by omega)] at hp0
     interval_cases δ
     · exact hp0.1

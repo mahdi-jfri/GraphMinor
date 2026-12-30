@@ -132,7 +132,7 @@ theorem exists_shared [ConnectedSpace X] {W : ℕ → List Letter} {f : ℕ × �
     (h0 : W 0 ≠ []) {j₀ : ℕ} (hj₀ : j₀ ≠ 0) (hne : W j₀ ≠ []) :
     ∃ j k e e', j ≠ 0 ∧ (k, e) ∈ W 0 ∧ (k, e') ∈ W j := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   obtain ⟨hc, hs, hrel⟩ := hf
   have hDc : IsCompact (Dsk W) := isCompact_Dsk hW
   let P : Set (ℕ × ℂ) := {a | a.1 = 0}
@@ -140,7 +140,7 @@ theorem exists_shared [ConnectedSpace X] {W : ℕ → List Letter} {f : ℕ × �
   have hF0 : IsClosed (f '' (Dsk W ∩ P)) :=
     ((hDc.inter_right hPo.isClosed).image_of_continuousOn (hc.mono inter_subset_left)).isClosed
   have hF1 : IsClosed (f '' (Dsk W \ P)) :=
-    ((hDc.diff hPo.isOpen).image_of_continuousOn (hc.mono diff_subset)).isClosed
+    ((hDc.diff hPo.isOpen).image_of_continuousOn (hc.mono sdiff_subset)).isClosed
   have hcov : (univ : Set X) ⊆ f '' (Dsk W ∩ P) ∪ f '' (Dsk W \ P) := by
     intro x _
     have h1 : x ∈ f '' Dsk W := hs ▸ mem_univ x
@@ -196,7 +196,7 @@ theorem exists_one_word [ConnectedSpace X] (n : ℕ) : ∀ (S : Finset ℕ) (W :
       · simp [sW, nW, update_of_ne hi, hall i hi]
     refine ⟨W 0, f, h0, fun c => ?_, e ▸ hf⟩
     exact (Finset.single_le_sum (f := fun i => cnt (W i) c) (fun _ _ => Nat.zero_le _) h0S).trans (hsum c)
-  push_neg at hall
+  push Not at hall
   obtain ⟨j₀, hj₀, hne⟩ := hall
   obtain ⟨j, k, e, e', hj, m0, m1⟩ := exists_shared hW hf h0 hj₀ hne
   have hjne : W j ≠ [] := fun he => by simp [he] at m1

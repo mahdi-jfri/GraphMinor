@@ -68,7 +68,7 @@ theorem exists_chart_extending {D : Set S} (hD : IsClosedDisc D) (φ : Circle �
     simp only [β]
     have : Circle.exp (2 * Real.pi * ((1 : ℕ) : ℝ)) = Circle.exp (2 * Real.pi * (0 : ℝ)) := by
       have := Circle_exp_add_int 0 1
-      simpa using this
+      simp
     rw [this]
   have hr : β '' Icc 0 (1 : ℕ) = discBd (closedBall (0 : ℂ) 1) := by
     rw [isClosedDisc_closedBall.2, ← c.bd]

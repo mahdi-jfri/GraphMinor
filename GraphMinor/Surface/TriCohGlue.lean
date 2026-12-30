@@ -24,8 +24,10 @@ namespace IsTriang
 
 variable {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
 
-theorem _root_.GraphMinor.Surface.Prim.add_const {φ : X → X → K} {Φ : Set X} {g : X → K} (h : Prim φ Φ g) (c : K) :
-    Prim φ Φ (fun x => g x + c) := fun p hp => by
+theorem _root_.GraphMinor.Surface.Prim.add_const {X : Type} [TopologicalSpace X] [T2Space X]
+    {φ : X → X → K} {Φ : Set X} {g : X → K} (h : Prim φ Φ g) (c : K) :
+    Prim φ Φ (fun x => g x + c) :=
+  fun p hp => by
   obtain ⟨W, hW, h1⟩ := h p hp
   refine ⟨W, hW, fun x hx x' hx' => ?_⟩
   rw [h1 x hx x' hx']
@@ -150,19 +152,23 @@ noncomputable def Yf (E : Set (Set X)) (V : Set X) (y : E → K) (a b : X) : K :
   classical
   exact if h : ∃ e : E, e.1 ∩ V = {a, b} then y h.choose else 0
 
-theorem Yf_eq (h : IsTriang V E 𝓕) (y : E → K) {a b : X} (e : E) (hi : e.1 ∩ V = {a, b}) : Yf E V y a b = y e := by
+theorem Yf_eq {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
+    (h : IsTriang V E 𝓕) (y : E → K) {a b : X} (e : E) (hi : e.1 ∩ V = {a, b}) : Yf E V y a b = y e := by
   classical
   have hex : ∃ e : E, e.1 ∩ V = {a, b} := ⟨e, hi⟩
   have h1 : hex.choose = e := Subtype.ext (h.simple _ hex.choose.2 _ e.2 (hex.choose_spec.trans hi.symm))
-  simp only [Yf, dif_pos hex, h1]
+  simp only [Yf, dite_eq_left hex, h1]
 
-theorem Yf_self (h : IsTriang V E 𝓕) (y : E → K) (a : X) : Yf E V y a a = 0 := by
+theorem Yf_self {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
+    (h : IsTriang V E 𝓕) (y : E → K) (a : X) : Yf E V y a a = 0 := by
   classical
   have hn : ¬ ∃ e : E, e.1 ∩ V = {a, a} := fun ⟨e, he⟩ => by
     have h1 := h.ends_ncard e.2
     rw [he, pair_eq_singleton, ncard_singleton] at h1
     omega
-  simp only [Yf, dif_neg hn]
+  simp only [Yf, dite_eq_right hn]
 
 theorem Yf_comm (h : IsTriang V E 𝓕) (y : E → K) (a b : X) : Yf E V y a b = Yf E V y b a := by
   classical
@@ -170,7 +176,7 @@ theorem Yf_comm (h : IsTriang V E 𝓕) (y : E → K) (a b : X) : Yf E V y a b =
   · obtain ⟨e, he⟩ := hex
     rw [h.Yf_eq y e he, h.Yf_eq y e (he.trans (pair_comm a b))]
   · have hex' : ¬ ∃ e : E, e.1 ∩ V = {b, a} := by rwa [pair_comm b a]
-    simp only [Yf, dif_neg hex, dif_neg hex']
+    simp only [Yf, dite_eq_right hex, dite_eq_right hex']
 
 /-- A cocycle adds up on the vertices of a face. -/
 theorem Yf_add (h : IsTriang V E 𝓕) (hT : IsClosedSurface X) [ConnectedSpace X] {y : E → K}
@@ -309,7 +315,9 @@ theorem nonempty_verts (h : IsTriang V E 𝓕) [ConnectedSpace X] : Nonempty V :
   have ha : a ∈ Φ.1 ∩ V := hE ▸ Or.inl rfl
   exact ⟨⟨a, ha.2⟩⟩
 
-theorem sub_fn (a b : E → K) : a - b = a + b := funext fun _ => CharTwo.sub_eq_add _ _
+theorem sub_fn {X : Type} [TopologicalSpace X] [T2Space X] {E : Set (Set X)} [Fintype E]
+    (a b : E → K) : a - b = a + b :=
+  funext fun _ => CharTwo.sub_eq_add _ _
 
 /-- **The classes of local cocycles are the classes of the triangulation.** -/
 theorem card_kCl (h : IsTriang V E 𝓕) (hT : IsClosedSurface X) [ConnectedSpace X] :

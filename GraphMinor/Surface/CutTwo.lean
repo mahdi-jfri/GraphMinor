@@ -43,7 +43,7 @@ theorem dW_eq (u v : List Letter) (i : ℕ) : dW u v i = if i = 0 then u else if
   by_cases h1 : i = 1
   · subst h1
     simp [dW_one]
-  · rw [if_neg h0, if_neg h1, dW_of_ne u v h0 h1]
+  · rw [ite_eq_right h0, ite_eq_right h1, dW_of_ne u v h0 h1]
 
 theorem dW_cases (u v : List Letter) (i : ℕ) : (i = 0 ∧ dW u v i = u) ∨ (i = 1 ∧ dW u v i = v) ∨ dW u v i = [] := by
   by_cases h0 : i = 0
@@ -297,7 +297,7 @@ theorem glue_two {S' S : Type*} [TopologicalSpace S'] [TopologicalSpace S] {ψ :
     · simp [h0]
     by_cases h1 : i = 1
     · subst h1
-      simp only [one_ne_zero, if_false, if_true]
+      simp only [one_ne_zero, ite_false, ite_true]
       exact hget n fun e => hn (by rw [e])
     · simp [h0, h1]
   · intro i

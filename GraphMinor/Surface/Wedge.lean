@@ -30,7 +30,7 @@ theorem isClosedDisc_image_injOn {A T : Type*} [TopologicalSpace A] [Nonempty A]
   refine hΔ.image hf ?_ hl
   have hcomp : CompactSpace Δ := isCompact_iff_compactSpace.mp hc
   let g : Δ → f '' Δ := fun x => ⟨f x, x.1, x.2, rfl⟩
-  have hg : Continuous g := (continuousOn_iff_continuous_restrict.mp hf).subtype_mk _
+  have hg : Continuous g := (continuousOn_iff_continuous_domRestrict.mp hf).subtype_mk _
   have hgb : Function.Bijective g := by
     constructor
     · intro x y h
@@ -43,7 +43,7 @@ theorem isClosedDisc_image_injOn {A T : Type*} [TopologicalSpace A] [Nonempty A]
     obtain ⟨x, rfl⟩ := e.surjective y
     rw [e.symm_apply_apply]
     exact hl x.2
-  rw [continuousOn_iff_continuous_restrict, hr]
+  rw [continuousOn_iff_continuous_domRestrict, hr]
   exact continuous_subtype_val.comp e.symm.continuous
 
 /-- The first coordinate of the wedge. -/
@@ -346,7 +346,7 @@ theorem exists_wedge {Y : Type} [TopologicalSpace Y] (hY : IsSurface Y) {K Z : S
         · exact hend0.2 (Subtype.ext (by rw [h10]; show _ = (1 : ℝ); linarith))
         · exact hend0.1 (Subtype.ext (by rw [h10]; show _ = (0 : ℝ); linarith))
       simp only [wedgeTau, ← hre] at h5
-      rw [div_left_inj' (by positivity)] at h5
+      rw [div_left_inj₀ (by positivity)] at h5
       exact Complex.ext hre (by linarith)
   obtain ⟨hD, hDb⟩ := isClosedDisc_image_injOn isClosedDisc_closedBall.1 (isCompact_closedBall 0 1) hΨc hΨi
   rw [isClosedDisc_closedBall.2] at hDb

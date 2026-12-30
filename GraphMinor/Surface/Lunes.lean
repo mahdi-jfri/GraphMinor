@@ -361,6 +361,7 @@ theorem chord_eq {i : ℤ} {w : ℂ} (hw : ‖w‖ ≤ 1) (he : gf (midAngle θ 
   exact hend a b (key a ha (hga.trans he)) (key b hb (hgb.trans he)) hseg
 
 theorem seg_norm_le {i : ℤ} {w : ℂ} (hw : w ∈ segment ℝ (eC (θ i)) (eC (θ (i + 1)))) : ‖w‖ ≤ 1 := by
+  let _ := A
   have : w ∈ closedBall (0 : ℂ) 1 := (convex_closedBall (0 : ℂ) 1).segment_subset (by simp [norm_eC]) (by simp [norm_eC]) hw
   simpa using this
 
@@ -443,6 +444,7 @@ theorem interior_lune (i : ℤ) : (interior (lune θ i)).Nonempty := by
     linarith
 
 theorem same_class {a b m m' : ℤ} (h : a + k * m = b + k * m') (hab : |a - b| < k) : a = b := by
+  let _ := A
   have hd : k ∣ a - b := ⟨m' - m, by linear_combination h⟩
   have := Int.eq_zero_of_abs_lt_dvd hd hab
   omega
@@ -453,7 +455,7 @@ theorem isOpen_core : IsOpen {w : ℂ | ‖w‖ < 1 ∧ ∀ i, gf (midAngle θ i
   have heq : {w : ℂ | ‖w‖ < 1 ∧ ∀ i, gf (midAngle θ i) w < halfCos θ i} =
       ball 0 1 ∩ ⋂ i ∈ Icc (1 : ℤ) k, {w | gf (midAngle θ i) w < halfCos θ i} := by
     ext w
-    simp only [mem_setOf_eq, mem_inter_iff, mem_ball_zero_iff, mem_iInter]
+    simp only [mem_ofPred_eq, mem_inter_iff, mem_ball_zero_iff, mem_iInter]
     refine and_congr_right fun _ => ⟨fun h i _ => h i, fun h i => ?_⟩
     obtain ⟨m, h1, h2⟩ := A.exists_shift i 0
     have := h (i + k * m) ⟨by omega, by omega⟩
@@ -462,6 +464,7 @@ theorem isOpen_core : IsOpen {w : ℂ | ‖w‖ < 1 ∧ ∀ i, gf (midAngle θ i
   exact isOpen_ball.inter ((Set.finite_Icc _ _).isOpen_biInter fun i _ => isOpen_lt (continuous_gf _) continuous_const)
 
 theorem core_subset : {w : ℂ | ‖w‖ < 1 ∧ ∀ i, gf (midAngle θ i) w < halfCos θ i} ⊆ hull θ :=
+  let _ := A
   fun _ hw => ⟨hw.1.le, fun i => (hw.2 i).le⟩
 
 theorem interior_hull : (interior (hull θ)).Nonempty := by
@@ -615,7 +618,7 @@ noncomputable def extAngle {k : ℕ} (hk : 0 < k) (s : Fin k → ℝ) (n : ℤ) 
 theorem extAngle_fin {k : ℕ} (hk : 0 < k) (s : Fin k → ℝ) (i : Fin k) : extAngle hk s (i.1 : ℤ) = s i := by
   have h1 : ((i.1 : ℤ) % k) = i.1 := Int.emod_eq_of_lt (by omega) (by omega)
   have h2 : ((i.1 : ℤ) / k) = 0 := Int.ediv_eq_zero_of_lt (by omega) (by omega)
-  have : (⟨((i.1 : ℤ) % k).toNat, by rw [h1]; simpa using i.2⟩ : Fin k) = i := Fin.ext (by simp [h1])
+  have : (⟨((i.1 : ℤ) % k).toNat, by rw [h1]; simp⟩ : Fin k) = i := Fin.ext (by simp [h1])
   rw [extAngle]
   simp only [h2, Int.cast_zero, mul_zero, add_zero]
   exact congrArg s this

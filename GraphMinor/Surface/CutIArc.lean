@@ -56,10 +56,10 @@ theorem presents_disc (k : ℕ) (e : Bool) : Presents (sW [(k, e)]) discMap := b
       rw [h1, sW_zero]
       simp
   refine ⟨?_, ?_, ?_⟩
-  · refine continuousOn_iff_continuous_restrict.mpr ?_
+  · refine continuousOn_iff_continuous_domRestrict.mpr ?_
     refine Continuous.subtype_mk (f := fun a : Dsk (sW [(k, e)]) => a.1.2) (by fun_prop) (fun a => by simpa using ((hD _).mp a.2).2) |>.congr ?_
     rintro ⟨a, ha⟩
-    simp [discMap, ((hD _).mp ha).2, restrict_apply]
+    simp [discMap, ((hD _).mp ha).2]
   · refine eq_univ_of_forall fun z => ?_
     have hz : ‖z.1‖ ≤ 1 := mem_closedBall_zero_iff.mp z.2
     exact ⟨(0, z.1), (hD _).mpr ⟨rfl, hz⟩, by simp [discMap, hz]⟩

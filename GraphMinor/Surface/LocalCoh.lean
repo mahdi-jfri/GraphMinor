@@ -287,7 +287,8 @@ theorem const_of_near {A : Type} {v : ℝ → A} {ε : ℝ} (h0 : 0 < ε)
   rw [div_self hm0.ne', one_mul] at h1
   exact h1
 
-theorem IsPrim.sub_eq {φ : Y → Y → A} {F : ℂ → Y} {g g' : ℂ → A} (h : IsPrim φ F g) (h' : IsPrim φ F g')
+theorem IsPrim.sub_eq {Y : Type u} [TopologicalSpace Y] {A : Type} [AddGroup A]
+    {φ : Y → Y → A} {F : ℂ → Y} {g g' : ℂ → A} (h : IsPrim φ F g) (h' : IsPrim φ F g')
     {a b : ℂ} (ha : a ∈ closedBall (0 : ℂ) 1) (hb : b ∈ closedBall (0 : ℂ) 1) : -g a + g b = -g' a + g' b := by
   obtain ⟨ε, h0, h1⟩ := h
   obtain ⟨ε', h0', h1'⟩ := h'
@@ -380,7 +381,7 @@ theorem cohRel_of_descent [T2Space Y] {φ φ' : Y → Y → A} (hφ : IsCoc φ) 
     let U : Set ℂ := ⋃ a ∈ closedBall (0 : ℂ) 1 ∩ F ⁻¹' {p}, ball a δ
     have hU : IsOpen U := isOpen_biUnion fun _ _ => isOpen_ball
     have hC : IsClosed (F '' (closedBall 0 1 \ U)) :=
-      (((isCompact_closedBall 0 1).diff hU).image_of_continuousOn (hF.mono diff_subset)).isClosed
+      (((isCompact_closedBall 0 1).diff hU).image_of_continuousOn (hF.mono sdiff_subset)).isClosed
     have hp : p ∉ F '' (closedBall 0 1 \ U) := by
       rintro ⟨a, ha, he⟩
       exact ha.2 (mem_biUnion (x := a) ⟨ha.1, he⟩ (mem_ball_self hδ0))

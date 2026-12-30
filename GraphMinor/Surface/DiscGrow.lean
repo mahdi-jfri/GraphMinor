@@ -313,7 +313,7 @@ theorem IsClosedDisc.subset_closure_discInt {D : Set S} (hD : IsClosedDisc D) :
 theorem IsClosedDisc.isClosed [T2Space S] {D : Set S} (hD : IsClosedDisc D) : IsClosed D :=
   hD.isCompact.isClosed
 
-theorem discInt_subset (D : Set S) : discInt D ⊆ D := diff_subset
+theorem discInt_subset (D : Set S) : discInt D ⊆ D := sdiff_subset
 
 /-- A connected set that misses the boundary of a closed disc is inside the disc or disjoint from it. -/
 theorem IsClosedDisc.side [T2Space S] (hman : ∀ x : S, IsManifoldPoint x) {D C : Set S}
@@ -443,7 +443,7 @@ theorem exists_disc_cover [T2Space S] (hman : ∀ x : S, IsManifoldPoint x) {Y P
     intro D F hDY hD hxD hyD hF hc h1 h2
     have hF0 : F = ∅ := (Set.ncard_eq_zero hF).mp (Nat.le_zero.mp hc)
     rw [hF0, sUnion_empty] at h2
-    exact ⟨D, hDY, hD, subset_rfl, diff_eq_empty.mp h2.symm⟩
+    exact ⟨D, hDY, hD, subset_rfl, sdiff_eq_empty.mp h2.symm⟩
   | succ n ih =>
     intro D F hDY hD hxD hyD hF hc h1 h2
     by_cases hsub : P ⊆ D
@@ -511,7 +511,7 @@ theorem exists_disc_cover [T2Space S] (hman : ∀ x : S, IsManifoldPoint x) {Y P
         refine ⟨J, ⟨hJ, ?_⟩, hwJ⟩
         have hJ'p : IsPreconnected (j ⁻¹' J) := by
           rw [← hjemb.isInducing.isPreconnected_image,
-            image_preimage_eq_of_subset (by rw [hjr]; exact hJP.trans diff_subset)]
+            image_preimage_eq_of_subset (by rw [hjr]; exact hJP.trans sdiff_subset)]
           exact h1 J hJ
         have hJℓ : Disjoint J (range ℓ) := by
           rw [Set.disjoint_left]

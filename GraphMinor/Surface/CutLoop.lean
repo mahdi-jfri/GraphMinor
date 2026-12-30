@@ -34,12 +34,14 @@ section
 variable {Y S : Type uu} [TopologicalSpace Y] [T2Space Y] [TopologicalSpace S] [T2Space S] {ψ : Y → S}
 
 /-- Two lifts of two lines that form an `O`-arc are joined to two paths around it. -/
-theorem LiftPair.paths {Z₁ Z₂ : Set S} {u c : S} {X₁ Y₁ X₂ Y₂ : Set Y} (h : LiftPair ψ Z₁ u c X₁ Y₁) (h' : LiftPair ψ Z₂ c u X₂ Y₂)
+theorem LiftPair.paths {Y S : Type uu} [TopologicalSpace Y] [T2Space Y] [TopologicalSpace S] [T2Space S] {ψ : Y → S}
+    {Z₁ Z₂ : Set S} {u c : S} {X₁ Y₁ X₂ Y₂ : Set Y} (h : LiftPair ψ Z₁ u c X₁ Y₁) (h' : LiftPair ψ Z₂ c u X₂ Y₂)
     (hi : Z₁ ∩ Z₂ = {u, c}) (huc : u ≠ c) (hu : (ψ ⁻¹' {u}).encard ≤ 2) (hc : (ψ ⁻¹' {c}).encard ≤ 2) (hψ : Continuous ψ) :
     ∃ (a : ℝ → S) (ξ η : ℝ → Y), ContinuousOn ξ (Icc 0 1) ∧ ContinuousOn η (Icc 0 1) ∧ (∀ t ∈ Icc (0 : ℝ) 1, ψ (ξ t) = a t) ∧
       (∀ t ∈ Icc (0 : ℝ) 1, ψ (η t) = a t) ∧ a '' Icc 0 1 = Z₁ ∪ Z₂ ∧
       (∀ y y', ψ y = ψ y' → y ≠ y' → ψ y ∈ Z₁ ∪ Z₂ → ∃ t ∈ Icc (0 : ℝ) 1, (y = ξ t ∧ y' = η t) ∨ (y' = ξ t ∧ y = η t)) ∧
       InjOn a (Ico 0 1) ∧ (∀ t ∈ Icc (0 : ℝ) 1, ξ t ≠ η t) ∧ ((ξ 1 = ξ 0 ∧ η 1 = η 0) ∨ (ξ 1 = η 0 ∧ η 1 = ξ 0)) := by
+  let _ := huc
   have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   have hdis := h
@@ -66,8 +68,8 @@ theorem LiftPair.paths {Z₁ Z₂ : Set S} {u c : S} {X₁ Y₁ X₂ Y₂ : Set 
         (conc2 f f' x = f' (2 * x - 1) ∧ 1 / 2 ≤ x) := by
       intro T f f' hff x hx
       by_cases hx2 : x ≤ 1 / 2
-      · exact .inl ⟨if_pos hx2, hx2⟩
-      · exact .inr ⟨if_neg hx2, (not_le.mp hx2).le⟩
+      · exact .inl ⟨ite_eq_left hx2, hx2⟩
+      · exact .inr ⟨ite_eq_right hx2, (not_le.mp hx2).le⟩
     have m₁ : ∀ {x : ℝ}, x ∈ Icc (0 : ℝ) 1 → x ≤ 1 / 2 → 2 * x ∈ Icc (0 : ℝ) 1 := fun hx h2 => ⟨by linarith [hx.1], by linarith⟩
     have m₂ : ∀ {x : ℝ}, x ∈ Icc (0 : ℝ) 1 → 1 / 2 ≤ x → 2 * x - 1 ∈ Icc (0 : ℝ) 1 := fun hx h2 => ⟨by linarith, by linarith [hx.2]⟩
     refine ⟨conc2 a₁ a₂, conc2 ξ₁ ξ', conc2 η₁ η', continuousOn_conc2 c1 e1 e7, continuousOn_conc2 c2 e2 e8, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -144,12 +146,12 @@ theorem LiftPair.paths {Z₁ Z₂ : Set S} {u c : S} {X₁ Y₁ X₂ Y₂ : Set 
         linarith
     · intro t ht
       by_cases hx2 : t ≤ 1 / 2
-      · have e : conc2 ξ₁ ξ' t = ξ₁ (2 * t) := if_pos hx2
-        have e' : conc2 η₁ η' t = η₁ (2 * t) := if_pos hx2
+      · have e : conc2 ξ₁ ξ' t = ξ₁ (2 * t) := ite_eq_left hx2
+        have e' : conc2 η₁ η' t = η₁ (2 * t) := ite_eq_left hx2
         rw [e, e']
         exact hne₁ _ (m₁ ht hx2)
-      · have e : conc2 ξ₁ ξ' t = ξ' (2 * t - 1) := if_neg hx2
-        have e' : conc2 η₁ η' t = η' (2 * t - 1) := if_neg hx2
+      · have e : conc2 ξ₁ ξ' t = ξ' (2 * t - 1) := ite_eq_right hx2
+        have e' : conc2 η₁ η' t = η' (2 * t - 1) := ite_eq_right hx2
         rw [e, e']
         exact e5 _ (m₂ ht (not_le.mp hx2).le)
     · rw [conc2_zero, conc2_zero, conc2_one e7, conc2_one e8]
@@ -380,7 +382,9 @@ variable {Y S : Type uu} [TopologicalSpace Y] [T2Space Y] [TopologicalSpace S] {
   {a b c i j : ℕ} {L : List ℕ}
 
 /-- Two cuffs of a connected surface are the lifts of an `O`-arc. -/
-theorem loop_two_aux [T2Space S] (hS : IsSurface Y) (hψ : IsCutting ψ F) {C C' : Set Y} (hC' : IsCuff C') (hcl : IsClosed C) (hcl' : IsClosed C')
+theorem loop_two_aux {Y S : Type uu} [TopologicalSpace Y] [T2Space Y] [TopologicalSpace S]
+    {ψ : Y → S} {F : Set S} {a b c i j : ℕ} {L : List ℕ}
+    [T2Space S] (hS : IsSurface Y) (hψ : IsCutting ψ F) {C C' : Set Y} (hC' : IsCuff C') (hcl : IsClosed C) (hcl' : IsClosed C')
     (hd : Disjoint C C') (hun : C ∪ C' = ψ ⁻¹' F) (b1 : BijOn ψ C F) (b2 : BijOn ψ C' F) (φ : Circle ≃ₜ C) (φ' : Circle ≃ₜ C')
     (hij : i ≠ j) (hi : i < c) (hj : j < c) (hL : ∀ m ∈ L, m < c ∧ m ≠ i ∧ m ≠ j) {g₀ : ℕ × ℂ → Y}
     (hg : Presents (sW (hB a b j ++ (hB a b i ++ rW a b c L))) g₀)
@@ -388,6 +392,8 @@ theorem loop_two_aux [T2Space S] (hS : IsSurface Y) (hψ : IsCutting ψ F) {C C'
     (h2 : SideVal (sW (hB a b j ++ (hB a b i ++ rW a b c L))) g₀ (rL a b j).1 fun u => (φ' (ee u)).1) :
     ∃ (σ : Bool) (g : ℕ × ℂ → Y), Presents (sW (blkE a b i j σ ++ rW a b c L)) (ψ ∘ g) ∧
       SideVal (sW (blkE a b i j σ ++ rW a b c L)) (ψ ∘ g) (rL a b i).1 fun u => ψ (φ (ee u)).1 := by
+  let _ := hi
+  let _ := hj
   have : CompactSpace Y := hS.1
   have m0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   have m1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp

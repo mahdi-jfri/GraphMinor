@@ -57,30 +57,34 @@ open Classical in
 /-- Edges against vertices. -/
 noncomputable def N : Matrix E V K := fun e v => if v ∈ T.ends e then 1 else 0
 
-theorem exists_ends (e : E) : ∃ a b, a ≠ b ∧ T.ends e = {a, b} := by
+theorem exists_ends {V E F : Type} [Fintype V] [Fintype E] [Fintype F] (T : TriCx V E F)
+    (e : E) : ∃ a b, a ≠ b ∧ T.ends e = {a, b} := by
   obtain ⟨a, b, h, h'⟩ := ncard_eq_two.mp (T.ends_two e)
   exact ⟨a, b, h, h'⟩
 
-theorem exists_faces (e : E) : ∃ Φ Φ', Φ ≠ Φ' ∧ {Φ | T.I e Φ} = {Φ, Φ'} := by
+theorem exists_faces {V E F : Type} [Fintype V] [Fintype E] [Fintype F] (T : TriCx V E F)
+    (e : E) : ∃ Φ Φ', Φ ≠ Φ' ∧ {Φ | T.I e Φ} = {Φ, Φ'} := by
   obtain ⟨a, b, h, h'⟩ := ncard_eq_two.mp (T.two e)
   exact ⟨a, b, h, h'⟩
 
-theorem sum_ends (e : E) {a b : V} (hab : a ≠ b) (he : T.ends e = {a, b}) (w : V → K) :
+theorem sum_ends {V E F : Type} [Fintype V] [Fintype E] [Fintype F] (T : TriCx V E F)
+    (e : E) {a b : V} (hab : a ≠ b) (he : T.ends e = {a, b}) (w : V → K) :
     T.N.mulVec w e = w a + w b := by
   classical
   have h1 : ∀ v, T.N e v * w v = (if v = a then w v else 0) + (if v = b then w v else 0) := fun v => by
     simp only [N, he, mem_insert_iff, mem_singleton_iff]
     by_cases h2 : v = a
     · have h3 : v ≠ b := h2 ▸ hab
-      simp [h2, h3, hab]
+      simp [h2, hab]
     · by_cases h3 : v = b
-      · simp [h2, h3]
+      · simp [h3]
         exact fun h4 => absurd h4.symm hab
       · simp [h2, h3]
   simp only [mulVec, dotProduct, h1, Finset.sum_add_distrib]
   simp
 
-theorem sum_faces (e : E) {Φ Φ' : F} (h : Φ ≠ Φ') (he : {Φ | T.I e Φ} = {Φ, Φ'}) (f : F → K) :
+theorem sum_faces {V E F : Type} [Fintype V] [Fintype E] [Fintype F] (T : TriCx V E F)
+    (e : E) {Φ Φ' : F} (h : Φ ≠ Φ') (he : {Φ | T.I e Φ} = {Φ, Φ'}) (f : F → K) :
     T.Mᵀ.mulVec f e = f Φ + f Φ' := by
   classical
   have hm : ∀ Ψ, T.I e Ψ ↔ Ψ = Φ ∨ Ψ = Φ' := fun Ψ => by
@@ -90,9 +94,9 @@ theorem sum_faces (e : E) {Φ Φ' : F} (h : Φ ≠ Φ') (he : {Φ | T.I e Φ} = 
     simp only [M, hm]
     by_cases h2 : v = Φ
     · have h3 : v ≠ Φ' := h2 ▸ h
-      simp [h2, h3, h]
+      simp [h2, h]
     · by_cases h3 : v = Φ'
-      · simp [h2, h3]
+      · simp [h3]
         exact fun h4 => absurd h4.symm h
       · simp [h2, h3]
   simp only [mulVec, dotProduct, transpose_apply, h1, Finset.sum_add_distrib]
@@ -105,7 +109,7 @@ theorem card_at (Φ : F) {v : V} (hv : v ∈ T.verts Φ) [DecidablePred fun e =>
     (Finset.univ.filter fun e => T.I e Φ ∧ v ∈ T.ends e).card = 2 := by
   classical
   · have hc : (T.verts Φ \ {v}).ncard = 2 := by
-      rw [ncard_diff (singleton_subset_iff.mpr hv) (Set.toFinite _), T.verts_three Φ, ncard_singleton]
+      rw [ncard_sdiff (singleton_subset_iff.mpr hv) (Set.toFinite _), T.verts_three Φ, ncard_singleton]
     obtain ⟨b, c, hbc, hE⟩ := ncard_eq_two.mp hc
     have hb : b ∈ T.verts Φ \ {v} := hE ▸ .inl rfl
     have hc' : c ∈ T.verts Φ \ {v} := hE ▸ .inr rfl
@@ -164,7 +168,7 @@ theorem even_card (Φ : F) (v : V) [DecidablePred fun e => T.I e Φ ∧ v ∈ T.
 theorem M_mul_N : T.M * T.N = 0 := by
   classical
   ext Φ v
-  simp only [mul_apply, M, N, Matrix.zero_apply, mul_ite, mul_one, mul_zero]
+  simp only [Matrix.zero_apply]
   have h1 : (∑ e, if T.I e Φ then (if v ∈ T.ends e then (1 : K) else 0) else 0) =
       ((Finset.univ.filter fun e => T.I e Φ ∧ v ∈ T.ends e).card : K) := by
     rw [Finset.card_filter]
@@ -486,7 +490,8 @@ theorem bdry_eq_of_deg (hS : T.Subdiv Y Int D) (ρ : Quot (T.rel (⋃ i, Y i)ᶜ
 /-- A class is touched by an edge if one of its faces has this edge. -/
 def Tch (C : Set E) (ρ : Quot (T.rel C)) (x : E) : Prop := ∃ Φ, T.I x Φ ∧ Quot.mk _ Φ = ρ
 
-theorem clsInd_ne {C : Set E} {ρ : Quot (T.rel C)} {Φ : F} : clsInd C ρ Φ ≠ 0 ↔ Quot.mk _ Φ = ρ := by
+theorem clsInd_ne {V E F : Type} [Fintype V] [Fintype E] [Fintype F] {T : TriCx V E F}
+    {C : Set E} {ρ : Quot (T.rel C)} {Φ : F} : clsInd C ρ Φ ≠ 0 ↔ Quot.mk _ Φ = ρ := by
   classical
   simp only [clsInd]
   by_cases h : Quot.mk (T.rel C) Φ = ρ <;> simp [h]
@@ -531,7 +536,9 @@ theorem tch_step (hS : T.Subdiv Y Int D) (ρ : Quot (T.rel (⋃ i, Y i)ᶜ)) {i 
   · obtain ⟨Φ, hΦ, h1⟩ := exists_one_of_bdry _ h0
     exact ⟨Φ, hΦ, clsInd_ne.mp h1⟩
 
-theorem subset_all (hS : T.Subdiv Y Int D) {i : I} {P : E → Prop}
+theorem subset_all {V E F : Type} [Fintype V] [Fintype E] [Fintype F] {T : TriCx V E F}
+    {I : Type} [Fintype I] {Y : I → Set E} {Int D : I → Set V}
+    (hS : T.Subdiv Y Int D) {i : I} {P : E → Prop}
     (hstep : ∀ w ∈ Int i, ∀ x ∈ Y i, ∀ x' ∈ Y i, w ∈ T.ends x → w ∈ T.ends x' → x ≠ x' → P x → P x')
     {x : E} (hx : x ∈ Y i) (hP : P x) {x' : E} (hx' : x' ∈ Y i) : P x' := by
   by_contra hn
@@ -770,7 +777,7 @@ theorem three_faces : 3 * Fintype.card F = 2 * Fintype.card E := by
     have h1 := T.two e
     have h2 : {Φ | T.ends e ⊆ T.verts Φ} = ↑(Finset.univ.filter fun Φ => T.I e Φ) := by
       ext v
-      simp only [mem_setOf_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
       exact Iff.rfl
     rwa [h2, ncard_coe_finset] at h1
   have h1 : ∑ Φ, (Finset.univ.filter fun e => T.I e Φ).card = ∑ e, (Finset.univ.filter fun Φ => T.I e Φ).card := by

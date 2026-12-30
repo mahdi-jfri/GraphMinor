@@ -45,7 +45,8 @@ theorem ncard_biUnion_eq {ι α : Type*} (s : Finset ι) (f : ι → Set α) (hf
 variable [T2Space X]
 
 /-- Vertices on no edge can be dropped from a dissection. -/
-theorem IsDissection.trim {V : Set X} {E 𝓕 : Set (Set X)} (h : IsDissection V E 𝓕) :
+theorem IsDissection.trim {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} (h : IsDissection V E 𝓕) :
     IsDissection (V ∩ ⋃₀ E) E 𝓕 := by
   refine ⟨⟨h.graph.fin.subset inter_subset_left, h.graph.fine, fun e he => ?_, fun e he f hf hne x hx => ?_⟩, h.fin, h.disc, h.cover, h.bd, h.int, h.disj, fun x hx => ?_⟩
   · obtain ⟨u, v, huv, hl, hi⟩ := h.graph.edge e he

@@ -35,51 +35,51 @@ theorem Sm_succ (V : ℕ → A) (j : ℕ) : Sm a b c V (j + 1) = Sm a b c V j + 
 theorem Sm_en (V : ℕ → A) (j : ℕ) : Sm a b c V (en a b c j) = Sm a b c V (st a b c j) + V (lab a b c j) := by
   unfold en st
   by_cases h : sgn a b c j
-  · rw [if_pos h, if_pos h, Sm_succ, lv, if_pos h]
-  · rw [if_neg h, if_neg h, Sm_succ, lv, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h, Sm_succ, lv, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h, Sm_succ, lv, ite_eq_right h]
     abel
 
 theorem lab_h {i δ : ℕ} (hi : i < a) (hδ : δ < 4) : lab a b c (4 * i + δ) = 2 * i + δ % 2 := by
   unfold lab
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   omega
 
 theorem sgn_h {i δ : ℕ} (hi : i < a) (hδ : δ < 4) : sgn a b c (4 * i + δ) = decide (δ < 2) := by
   unfold sgn
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   congr 1
   apply propext
   omega
 
 theorem lab_c {i δ : ℕ} (hi : i < b) (hδ : δ < 2) : lab a b c (4 * a + 2 * i + δ) = 2 * a + i := by
   unfold lab
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   omega
 
 theorem sgn_c {i δ : ℕ} (hi : i < b) (hδ : δ < 2) : sgn a b c (4 * a + 2 * i + δ) = true := by
   unfold sgn
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
 
 theorem lab_t {i δ : ℕ} (hi : i < c) (hδ : δ < 3) :
     lab a b c (4 * a + 2 * b + 3 * i + δ) = 2 * a + b + 2 * i + δ % 2 := by
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
   omega
 
 theorem sgn_t {i δ : ℕ} (hi : i < c) (hδ : δ < 3) : sgn a b c (4 * a + 2 * b + 3 * i + δ) = decide (δ < 2) := by
   unfold sgn
-  rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 1
   apply propext
   omega
 
 theorem lab_l {δ : ℕ} : lab a b c (4 * a + 2 * b + 3 * c + δ) = 2 * a + b + 2 * c := by
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem sgn_l {δ : ℕ} : sgn a b c (4 * a + 2 * b + 3 * c + δ) = decide (δ = 0) := by
   unfold sgn
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   congr 1
   apply propext
   omega
@@ -89,7 +89,7 @@ theorem lv_h (V : ℕ → A) {i δ : ℕ} (hi : i < a) (hδ : δ < 4) : lv a b c
   simp only [lv, lab_h hi hδ, sgn_h hi hδ, decide_eq_true_eq]
 
 theorem lv_c (V : ℕ → A) {i δ : ℕ} (hi : i < b) (hδ : δ < 2) : lv a b c V (4 * a + 2 * i + δ) = V (2 * a + i) := by
-  simp only [lv, lab_c hi hδ, sgn_c hi hδ, if_true]
+  simp only [lv, lab_c hi hδ, sgn_c hi hδ, ite_true]
 
 theorem lv_t (V : ℕ → A) {i δ : ℕ} (hi : i < c) (hδ : δ < 3) : lv a b c V (4 * a + 2 * b + 3 * i + δ) =
     if δ < 2 then V (2 * a + b + 2 * i + δ % 2) else - V (2 * a + b + 2 * i + δ % 2) := by
@@ -100,7 +100,7 @@ theorem Sm_handle (V : ℕ → A) {i : ℕ} (hi : i < a) : Sm a b c V (4 * (i + 
   rw [e, Sm_succ, Sm_succ, Sm_succ, Sm_succ]
   rw [show 4 * i = 4 * i + 0 from rfl, lv_h V hi (δ := 0) (by norm_num), lv_h V hi (δ := 1) (by norm_num),
     lv_h V hi (δ := 2) (by norm_num), lv_h V hi (δ := 3) (by norm_num)]
-  simp only [Nat.add_zero, Nat.zero_mod, Nat.reduceMod, Nat.reduceLT, if_true, if_false, Nat.ofNat_pos]
+  simp only [Nat.add_zero, Nat.zero_mod, Nat.reduceMod, Nat.reduceLT, ite_true, ite_false, Nat.ofNat_pos]
   abel
 
 theorem Sm_cap (V : ℕ → A) {i : ℕ} (hi : i < b) :
@@ -116,7 +116,7 @@ theorem Sm_hole (V : ℕ → A) {i : ℕ} (hi : i < c) : Sm a b c V (4 * a + 2 *
   rw [e, Sm_succ, Sm_succ, Sm_succ]
   rw [show 4 * a + 2 * b + 3 * i = 4 * a + 2 * b + 3 * i + 0 from rfl, lv_t V hi (δ := 0) (by norm_num),
     lv_t V hi (δ := 1) (by norm_num), lv_t V hi (δ := 2) (by norm_num)]
-  simp only [Nat.add_zero, Nat.zero_mod, Nat.reduceMod, Nat.reduceLT, if_true, if_false, Nat.ofNat_pos]
+  simp only [Nat.add_zero, Nat.zero_mod, Nat.reduceMod, Nat.reduceLT, ite_true, ite_false, Nat.ofNat_pos]
   abel
 
 theorem Sm_last (V : ℕ → A) : Sm a b c V (4 * a + 2 * b + 3 * c + 2) = Sm a b c V (4 * a + 2 * b + 3 * c) := by
@@ -159,7 +159,7 @@ theorem twin_eq_iff {p : ℕ} (hp : p < 4 * a + 2 * b + 3 * c + 2) :
   · intro h
     refine ⟨(p - (4 * a + 2 * b)) / 3, ?_, ?_⟩ <;> split_ifs at h <;> omega
   · rintro ⟨i, hi, rfl⟩
-    rw [if_neg (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem st_lt {p : ℕ} (hp : p < 4 * a + 2 * b + 3 * c + 2) : st a b c p ≤ 4 * a + 2 * b + 3 * c + 2 := by
   unfold st

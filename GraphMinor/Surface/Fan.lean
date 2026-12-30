@@ -167,7 +167,7 @@ theorem exists_disc_fan (n : ℕ) : ∀ {Δ B : Set X} {r : 𝕀 → X} (S : Fin
       have hsub : insert (r 1) (r '' (S : Set 𝕀)) ⊆ Φ := insert_subset (discBd_subset _ hc) (hQ.trans (discBd_subset _))
       rw [inter_eq_right.mpr hsub, hS]
       have : insert (r 1) (r '' (({s₀, s} : Finset 𝕀) : Set 𝕀)) = {r 1, r s₀, r s} := by
-        simp [image_pair]
+        simp
       rw [this]
       have hn1 : r 1 ≠ r s₀ := fun h => hs01 (hr.2 h).symm
       have hn2 : r 1 ≠ r s := fun h => hs1 (hr.2 h).symm
@@ -670,7 +670,8 @@ theorem fan_side {Δ L F₁ F₂ P : Set X} {a b c : X} (hΔ : IsClosedDisc Δ) 
     exact hst.ne (hr.2 (htb.trans h9.symm))
 
 /-- The facts on one side of a chord that are needed to merge two fans. -/
-theorem IsChordFan.side {Δ Δ₁ Δ₂ F Q₁ : Set X} {𝓛₁ 𝓒₁ 𝓛₂ : Set (Set X)} (h : IsChordFan Δ₁ Q₁ 𝓛₁ 𝓒₁)
+theorem IsChordFan.side {X : Type} [TopologicalSpace X] [T2Space X]
+    {Δ Δ₁ Δ₂ F Q₁ : Set X} {𝓛₁ 𝓒₁ 𝓛₂ : Set (Set X)} (h : IsChordFan Δ₁ Q₁ 𝓛₁ 𝓒₁)
     (hF : F ⊆ discBd Δ₁) (hint : Δ₁ ∩ Δ₂ = F) (hin : ∀ y ∈ discBd Δ, y ∈ Δ₁ → y ∈ discBd Δ₁)
     (hbd₁ : discBd Δ₁ ⊆ discBd Δ ∪ F) (hL₂ : ∀ L ∈ 𝓛₂, L ⊆ Δ₂) {Φ : Set X} (hΦ : Φ ∈ 𝓒₁) :
     discBd Φ ⊆ discBd Δ ∪ F ∪ ⋃₀ 𝓛₁ ∧ Disjoint (discInt Φ) (discBd Δ ∪ F ∪ ⋃₀ (𝓛₁ ∪ 𝓛₂)) := by
@@ -688,9 +689,11 @@ theorem IsChordFan.side {Δ Δ₁ Δ₂ F Q₁ : Set X} {𝓛₁ 𝓒₁ 𝓛₂
     · have h2 : y ∈ F := hint ▸ ⟨h.sub Φ hΦ hy.1, hL₂ L hL h1⟩
       exact Set.disjoint_left.mp hd hy (.inl (hF h2))
 
-theorem comps_two {Y X₁ X₂ A₁ A₂ : Set X} (hA : A₁ ≠ A₂) (hc : componentsIn Y = {A₁, A₂}) (hY : Y = X₁ ∪ X₂)
+theorem comps_two {X : Type} [TopologicalSpace X] [T2Space X]
+    {Y X₁ X₂ A₁ A₂ : Set X} (hA : A₁ ≠ A₂) (hc : componentsIn Y = {A₁, A₂}) (hY : Y = X₁ ∪ X₂)
     (hd : Disjoint X₁ X₂) (h₁ : IsPreconnected X₁) (h₂ : IsPreconnected X₂) (n₁ : X₁.Nonempty) (n₂ : X₂.Nonempty) :
     (A₁ = X₁ ∧ A₂ = X₂) ∨ (A₁ = X₂ ∧ A₂ = X₁) := by
+  let _ := hd
   obtain ⟨x₁, hx₁⟩ := n₁
   obtain ⟨x₂, hx₂⟩ := n₂
   have hs₁ : X₁ ⊆ Y := hY ▸ subset_union_left
@@ -796,7 +799,7 @@ theorem exists_cone {Δ P : Set X} (hΔ : IsClosedDisc Δ) (hP : P.Finite) (hPb 
   let X₁ : Set X := range a₁ \ {a, b}
   let X₂ : Set X := range a₂ \ {a, b}
   have hY : discBd Δ \ {a, b} = X₁ ∪ X₂ := by
-    rw [← hu, union_diff_distrib]
+    rw [← hu, union_sdiff_distrib]
   have hdX : Disjoint X₁ X₂ := Set.disjoint_left.mpr fun y hy hy' => hy.2 (hinter ▸ ⟨hy.1, hy'.1⟩)
   have nX : ∀ {L : Set X}, IsLineWithEnds L a b → (L \ {a, b}).Nonempty := fun {L} hL => by
     by_contra hc'
@@ -1126,7 +1129,7 @@ theorem exists_cone {Δ P : Set X} (hΔ : IsClosedDisc Δ) (hP : P.Finite) (hPb 
         exact (encard_le_encard h4).trans (hf₂.count₂ y (hnQ₂ hyQ))
       · have h4 : {Φ ∈ 𝓒₁ ∪ 𝓒₂ | y ∈ Φ} = ∅ := by
           ext Φ
-          simp only [mem_setOf_eq, mem_empty_iff_false, iff_false]
+          simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
           rintro ⟨hΦ | hΦ, h5⟩
           · exact hy1 (hf₁.sub Φ hΦ h5)
           · exact hy2 (hf₂.sub Φ hΦ h5)

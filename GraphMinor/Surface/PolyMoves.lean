@@ -73,7 +73,7 @@ theorem frontier_halfD {σ : ℝ} (hσ : σ ≠ 0) :
       have h3 : w ∈ ball z ε := by
         rw [mem_ball, dist_eq_norm]
         simp only [w, sub_sub_cancel_left, norm_neg, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
-          Real.norm_eq_abs, abs_mul, abs_div, abs_abs, div_self hs.ne', abs_of_pos (half_pos hε)]
+          Real.norm_eq_abs, abs_div, abs_abs, div_self hs.ne', abs_of_pos (half_pos hε)]
         linarith
       have h4 := (interior_subset (hb h3)).2
       have h5 : σ * w.im = - (ε / 2) * (|σ|) := by
@@ -91,7 +91,7 @@ theorem isClosedDisc_halfD {σ : ℝ} (hσ : σ ≠ 0) :
     let c : ℂ := ((1 / 2 * (σ / |σ|) : ℝ) : ℂ) * Complex.I
     have hs : 0 < |σ| := abs_pos.mpr hσ
     have hc : ‖c‖ = 1 / 2 := by
-      simp only [c, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_div,
+      simp only [c, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_div,
         abs_abs, div_self hs.ne']
       norm_num
     have hci : 0 < σ * c.im := by
@@ -147,7 +147,7 @@ noncomputable def circLoop (l k : ℕ) (x : ℝ) : ℂ :=
 
 variable {a l k : ℕ}
 
-theorem upLoop_le {x : ℝ} (hx : x ≤ a) : upLoop a l x = ((-1 + 2 * x / a : ℝ) : ℂ) := if_pos hx
+theorem upLoop_le {x : ℝ} (hx : x ≤ a) : upLoop a l x = ((-1 + 2 * x / a : ℝ) : ℂ) := ite_eq_left hx
 
 theorem upLoop_ge (ha : 0 < a) {x : ℝ} (hx : a ≤ x) : upLoop a l x = cis' (Real.pi * (x - a) / l) := by
   rcases eq_or_lt_of_le hx with rfl | h
@@ -157,7 +157,7 @@ theorem upLoop_ge (ha : 0 < a) {x : ℝ} (hx : a ≤ x) : upLoop a l x = cis' (R
       norm_num
     rw [upLoop_le le_rfl, sub_self, mul_zero, zero_div, cis'_zero, e]
     simp
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
 
 theorem continuous_upLoop (ha : 0 < a) : Continuous (upLoop a l) := by
   have ha' : (a : ℝ) ≠ 0 := by exact_mod_cast ha.ne'
@@ -278,7 +278,7 @@ theorem exists_up_map (ha : 0 < a) (hl : 0 < l) :
     (continuous_upLoop ha).continuousOn (upLoop_injOn ha hl)
     (by rw [upLoop_zero ha, upLoop_end ha hl]) (upLoop_image ha hl)
 
-theorem circLoop_le {x : ℝ} (hx : x ≤ l) : circLoop l k x = cis' (Real.pi * x / l) := if_pos hx
+theorem circLoop_le {x : ℝ} (hx : x ≤ l) : circLoop l k x = cis' (Real.pi * x / l) := ite_eq_left hx
 
 theorem circLoop_ge (hl : 0 < l) {x : ℝ} (hx : l ≤ x) :
     circLoop l k x = cis' (Real.pi * (x - l) / k - Real.pi) := by
@@ -289,7 +289,7 @@ theorem circLoop_ge (hl : 0 < l) {x : ℝ} (hx : l ≤ x) :
     have := cis'_add_pi (-Real.pi)
     rw [neg_add_cancel, cis'_zero] at this
     linear_combination -this
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
 
 theorem continuous_circLoop (hl : 0 < l) : Continuous (circLoop l k) := by
   refine Continuous.if_le (continuous_cis'.comp (by fun_prop)) (continuous_cis'.comp (by fun_prop))
@@ -307,12 +307,12 @@ theorem circLoop_injOn (hl : 0 < l) (hk : 0 < k) : InjOn (circLoop l k) (Ico 0 (
   have hA : ∀ x : ℝ, 0 ≤ x → x < (l : ℝ) + k → A x ∈ Ioc (-Real.pi) Real.pi ∧ circLoop l k x = cis' (A x) := by
     intro x h0 h1
     rcases le_or_gt x l with h | h
-    · simp only [A, if_pos h]
+    · simp only [A, ite_eq_left h]
       refine ⟨⟨by have : 0 ≤ Real.pi * x / l := by positivity
                   linarith, ?_⟩, circLoop_le h⟩
       rw [div_le_iff₀ hl']
       nlinarith
-    · simp only [A, if_neg (not_le.mpr h)]
+    · simp only [A, ite_eq_right (not_le.mpr h)]
       refine ⟨⟨by have : 0 < Real.pi * (x - l) / k := by have := sub_pos.mpr h; positivity
                   linarith, ?_⟩, circLoop_ge hl h.le⟩
       have : Real.pi * (x - l) / k ≤ 2 * Real.pi := by
@@ -326,23 +326,23 @@ theorem circLoop_injOn (hl : 0 < l) (hk : 0 < k) : InjOn (circLoop l k) (Ico 0 (
   rw [h2, h4] at he
   have h5 := cis'_injOn' h1 h3 he
   have hsign : ∀ x : ℝ, 0 ≤ x → x ≤ l → 0 ≤ A x := fun x h6 h7 => by
-    simp only [A, if_pos h7]
+    simp only [A, ite_eq_left h7]
     positivity
   have hsign' : ∀ x : ℝ, (l : ℝ) < x → x < (l : ℝ) + k → A x < 0 := fun x h6 h7 => by
-    simp only [A, if_neg (not_le.mpr h6)]
+    simp only [A, ite_eq_right (not_le.mpr h6)]
     have : Real.pi * (x - l) / k < Real.pi := by
       rw [div_lt_iff₀ hk']
       nlinarith
     linarith
   rcases le_or_gt x l with h6 | h6 <;> rcases le_or_gt y l with h7 | h7
-  · simp only [A, if_pos h6, if_pos h7] at h5
+  · simp only [A, ite_eq_left h6, ite_eq_left h7] at h5
     field_simp at h5
     exact h5
   · exfalso
     linarith [hsign x hx.1 h6, hsign' y h7 hy.2]
   · exfalso
     linarith [hsign y hy.1 h7, hsign' x h6 hx.2]
-  · simp only [A, if_neg (not_le.mpr h6), if_neg (not_le.mpr h7)] at h5
+  · simp only [A, ite_eq_right (not_le.mpr h6), ite_eq_right (not_le.mpr h7)] at h5
     have : Real.pi * (x - l) / k = Real.pi * (y - l) / k := by linarith
     field_simp at this
     linarith

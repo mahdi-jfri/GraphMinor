@@ -56,10 +56,10 @@ theorem cut_get_iff {i p k' : ℕ} {e : Bool} : (cutW W L i)[p]? = some (k', e) 
   constructor
   · rintro ⟨⟨k, e'⟩, h1, h2⟩
     by_cases hk : k ∈ L
-    · simp only [cutL, hk, if_true, Prod.mk.injEq] at h2
+    · simp only [cutL, hk, ite_true, Prod.mk.injEq] at h2
       obtain ⟨rfl, rfl⟩ := h2
       exact ⟨k, h1, .inl ⟨hk, rfl⟩⟩
-    · simp only [cutL, hk, if_false, Prod.mk.injEq] at h2
+    · simp only [cutL, hk, ite_false, Prod.mk.injEq] at h2
       obtain ⟨rfl, rfl⟩ := h2
       exact ⟨k, h1, .inr ⟨hk, rfl⟩⟩
   · rintro ⟨k, h1, ⟨hk, rfl⟩ | ⟨hk, rfl⟩⟩
@@ -198,7 +198,7 @@ def twn (W : ℕ → List Letter) (g : SE W) : SE W :=
   ⟨(g.1.1, if g.1.2.2 then nxt (W g.1.1).length g.1.2.1 else prv (W g.1.1).length g.1.2.1, !g.1.2.2), by
     obtain ⟨⟨i, p, b⟩, h⟩ := g
     simp only at h ⊢
-    cases b <;> simp only [nxt, prv, if_true, Bool.false_eq_true, if_false] <;> split_ifs <;> omega⟩
+    cases b <;> simp only [nxt, prv, ite_true, Bool.false_eq_true, ite_false] <;> split_ifs <;> omega⟩
 
 theorem twn_ne (g : SE W) : twn W g ≠ g := by
   obtain ⟨⟨i, p, b⟩, h⟩ := g
@@ -213,16 +213,16 @@ theorem twn_invol : Function.Involutive (twn W) := by
   have h1 : nxt (W i).length (prv (W i).length p) = p := by
     by_cases hp : p = 0
     · subst hp
-      simp only [nxt, prv, if_true]
-      rw [if_pos (by omega)]
-    · simp only [nxt, prv, if_neg hp]
-      rw [if_neg (by omega)]
+      simp only [nxt, prv, ite_true]
+      rw [ite_eq_left (by omega)]
+    · simp only [nxt, prv, ite_eq_right hp]
+      rw [ite_eq_right (by omega)]
       omega
   have h2 : prv (W i).length (nxt (W i).length p) = p := by
     by_cases hp : p + 1 = (W i).length
-    · simp only [nxt, prv, if_pos hp, if_true]
+    · simp only [nxt, prv, ite_eq_left hp, ite_true]
       omega
-    · simp only [nxt, prv, if_neg hp, Nat.succ_ne_zero, if_false, Nat.add_sub_cancel]
+    · simp only [nxt, prv, ite_eq_right hp, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
   cases b
   · show (i, nxt (W i).length (prv (W i).length p), false) = (i, p, false)
     rw [h1]
@@ -238,7 +238,7 @@ theorem spe_twn (g : SE W) : spe W (twn W g) = spe W g := by
   simp only at h
   have hn : 0 < (W i).length := by omega
   cases b
-  · simp only [spe, twn, spt, eo, Bool.not_false, if_true, Bool.false_eq_true, if_false, prv, Prod.mk.injEq, true_and]
+  · simp only [spe, twn, spt, eo, Bool.not_false, ite_true, Bool.false_eq_true, ite_false, prv, Prod.mk.injEq, true_and]
     split_ifs with h1
     · subst h1
       have : ((W i).length - 1 : ℕ) + (1 : ℝ) = (W i).length := by
@@ -251,7 +251,7 @@ theorem spe_twn (g : SE W) : spe W (twn W g) = spe W g := by
         simp
       rw [this]
       simp
-  · simp only [spe, twn, spt, eo, Bool.not_true, if_true, Bool.false_eq_true, if_false, nxt, Prod.mk.injEq, true_and]
+  · simp only [spe, twn, spt, eo, Bool.not_true, ite_true, Bool.false_eq_true, ite_false, nxt, Prod.mk.injEq, true_and]
     split_ifs with h1
     · have : (p : ℝ) + 1 = (W i).length := by exact_mod_cast h1
       rw [this, per_card _ hn]
@@ -296,7 +296,7 @@ theorem same_corner {g h : SE W} (he : spe W g = spe W h) : h = g ∨ h = twn W 
     intro x y h
     have : (x : ℝ) - y = m * n := by linarith
     exact_mod_cast this
-  cases b <;> cases b' <;> simp only [eo, if_true, Bool.false_eq_true, if_false, add_zero] at hm
+  cases b <;> cases b' <;> simp only [eo, ite_true, Bool.false_eq_true, ite_false, add_zero] at hm
   · have h3 := hsub p q (by exact_mod_cast hm)
     have := hbd _ (by omega) (by omega) h3
     left
@@ -307,13 +307,13 @@ theorem same_corner {g h : SE W} (he : spe W g = spe W h) : h = g ∨ h = twn W 
     have := hbd _ (by omega) (by omega) h3
     right
     apply Subtype.ext
-    simp only [twn, Bool.false_eq_true, if_false, prv, Bool.not_false, Prod.mk.injEq, and_true, true_and]
+    simp only [twn, Bool.false_eq_true, ite_false, prv, Bool.not_false, Prod.mk.injEq, and_true, true_and]
     split_ifs <;> omega
   · have h3 := hsub (p + 1) q (by push_cast; exact_mod_cast hm)
     have := hbd _ (by omega) (by omega) h3
     right
     apply Subtype.ext
-    simp only [twn, if_true, nxt, Bool.not_true, Prod.mk.injEq, and_true, true_and]
+    simp only [twn, ite_true, nxt, Bool.not_true, Prod.mk.injEq, and_true, true_and]
     split_ifs <;> omega
   · have h3 := hsub p q (by
       have : (p : ℝ) = q + m * n := by linarith
@@ -367,11 +367,11 @@ noncomputable def prtL (W : ℕ → List Letter) (L : Set ℕ) (g : SE W) : SE W
 
 theorem prtL_of_mate (hP : IsPaired W) {g g' : SE W} (h : MateL W L g g') : prtL W L g = g' := by
   have hex : ∃ g', MateL W L g g' := ⟨g', h⟩
-  rw [prtL, dif_pos hex]
+  rw [prtL, dite_eq_left hex]
   exact MateL.unique hP hex.choose_spec h
 
 theorem prtL_of_not {g : SE W} (h : ¬ ∃ g', MateL W L g g') : prtL W L g = g := by
-  rw [prtL, dif_neg h]
+  rw [prtL, dite_eq_right h]
 
 theorem prtL_invol (hP : IsPaired W) : Function.Involutive (prtL W L) := by
   intro g
@@ -432,7 +432,7 @@ theorem orb_of_stp (hP : IsPaired W) (g : SE W) {b : ℕ × ℂ} (h : Stp (cutW 
   have hper : per (W i₀).length (p₀ + eo b₀) = per (W i₀).length (p + u) := congrArg Prod.snd ha
   have hend : u = 0 ∨ u = 1 := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have h4 : u ∈ Ioo (0 : ℝ) 1 := ⟨lt_of_le_of_ne hu.1 (Ne.symm hc.1), lt_of_le_of_ne hu.2 hc.2⟩
     obtain ⟨-, h5⟩ := side_unique hp hg h4 (eo_mem b₀) hper.symm
     cases b₀ <;> simp [eo] at h5 <;> simp [h5] at hc
@@ -488,7 +488,7 @@ theorem corner_cut (hW : FinW W) (hP : IsPaired W) {c c' d d' : SE W} (hcc : prt
     (hfix : ∀ g, PRel W (spe W c) (spe W g) → prtL W L g = g → g = c ∨ g = c' ∨ g = d ∨ g = d') :
     ¬ PRel (cutW W L) (spe W c) (spe W c') ∧ ∀ g, PRel W (spe W c) (spe W g) →
       PRel (cutW W L) (spe W c) (spe W g) ∨ PRel (cutW W L) (spe W c') (spe W g) := by
-  haveI := finite_se hW
+  have := finite_se hW
   obtain ⟨h1, h2⟩ := cut_classes (twn_invol (W := W)) (prtL_invol hP) (prtL_invol hP) twn_ne (prtL_cases hP) hcc hc1 hc2 hd1
     hd2 hne hne1 hne2 hne3 hne4 hne5 (orb_empty hP hod) (orb_empty hP hod') hπd hπd'
     (fun g hg hf => hfix g (prel_of_prel_cut (prel_of_orb hP hg)) hf)
@@ -501,7 +501,7 @@ theorem corner_cut (hW : FinW W) (hP : IsPaired W) {c c' d d' : SE W} (hcc : prt
 theorem exists_free_end (hW : FinW W) (hP : IsPaired W) {g : SE W} (hg : prtL W ∅ g = g) :
     ∃ g', g' ≠ g ∧ prtL W ∅ g' = g' ∧ PRel W (spe W g) (spe W g') ∧
       ∀ z, PRel W (spe W g) (spe W z) → prtL W ∅ z = z → z = g ∨ z = g' := by
-  haveI := finite_se hW
+  have := finite_se hW
   obtain ⟨y, h1, h2, h3, h4⟩ := exists_other_end (twn_invol (W := W)) (prtL_invol hP) twn_ne hg
   exact ⟨y, h1, h2, prel_of_prel_cut (prel_of_orb hP h3), fun z hz hf => h4 z (orb_empty hP hz) hf⟩
 

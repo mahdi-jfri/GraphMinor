@@ -366,8 +366,8 @@ theorem oArc_of_two_arcs {X : Type*} [TopologicalSpace X] [T2Space X] {a b : �
     refine Continuous.if_le (ha.1.comp hτ) (hb.1.comp hτ) continuous_const him ?_
     intro w hw
     rcases hτ0 w hw.symm with h | h
-    · simp only [Function.comp, h, h0]
-    · simp only [Function.comp, h, h1]
+    · simp only [h, h0]
+    · simp only [h, h1]
   have hre : ∀ {w w' : Circle}, τ w = τ w' → (w : ℂ).re = (w' : ℂ).re := fun {w w'} h => by
     have : (1 - (w : ℂ).re) / 2 = (1 - (w' : ℂ).re) / 2 := congrArg Subtype.val h
     linarith

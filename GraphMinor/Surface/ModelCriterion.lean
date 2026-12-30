@@ -95,13 +95,13 @@ theorem disjoint_holeC [T2Space Y] (hf : Presents (sW (ew a b c)) f) {i j : ℕ}
     Disjoint (holeC a b c f i) (holeC a b c f j) := by
   classical
   let V : ℕ → ZMod 2 := fun k => if k = 2 * a + b + 2 * i then 1 else 0
-  have hV1 : ∀ k < 2 * a + b, V k = 0 := fun k hk => if_neg (by omega)
-  have hV2 : ∀ l < c, V (2 * a + b + 2 * l + 1) = 0 := fun l _ => if_neg (by omega)
+  have hV1 : ∀ k < 2 * a + b, V k = 0 := fun k hk => ite_eq_right (by omega)
+  have hV2 : ∀ l < c, V (2 * a + b + 2 * l + 1) = 0 := fun l _ => ite_eq_right (by omega)
   have hV3 : ∀ l, V (2 * a + b + 2 * l) = if l = i then 1 else 0 := fun l => by
     simp only [V]
     by_cases h : l = i
     · simp [h]
-    · rw [if_neg (by omega), if_neg h]
+    · rw [ite_eq_right (by omega), ite_eq_right h]
   have hS : ∀ l ≤ c, Sm a b c V (4 * a + 2 * b + 3 * l) = 0 := by
     intro l hl
     rw [Sm_holes V hl, Finset.sum_eq_zero fun m hm => hV1 _ (by
@@ -154,7 +154,7 @@ theorem disjoint_holeC [T2Space Y] (hf : Presents (sW (ew a b c)) f) {i j : ℕ}
       have h3 := lv_t (a := a) (b := b) (c := c) V hl (δ := 0) (by omega)
       rw [add_zero] at h3
       rw [e, add_zero, Sm_succ, h3]
-      simp only [Nat.zero_mod, add_zero, Nat.ofNat_pos, if_true]
+      simp only [Nat.zero_mod, add_zero, Nat.ofNat_pos, ite_true]
       rw [hS l (by omega), zero_add, hV3]
     rw [h1, h2]
     simp
@@ -164,7 +164,7 @@ theorem disjoint_holeC [T2Space Y] (hf : Presents (sW (ew a b c)) f) {i j : ℕ}
   rintro _ ⟨u, hu, rfl⟩ ⟨u', hu', he⟩
   have h1 := hprel (0, _) (0, _) ((hf.2.2 _ (hm _ (mem_ball_per _ _)) _ (hm _ (mem_ball_per _ _))).mp he)
   simp only at h1
-  rw [hval j hj u' hu', hval i hi u hu, if_neg hne.symm, if_pos rfl] at h1
+  rw [hval j hj u' hu', hval i hi u hu, ite_eq_right hne.symm, ite_eq_left rfl] at h1
   exact absurd h1 (by decide)
 
 /-- The cuffs of a model surface are the images of the free sides of the holes. -/

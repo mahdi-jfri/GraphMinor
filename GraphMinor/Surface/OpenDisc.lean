@@ -43,7 +43,7 @@ theorem norm_radialMap {f : ℝ → ℝ} (hf : ∀ r, 0 < r → 0 < f r) {z : �
     ‖radialMap f z‖ = f ‖z‖ := by
   have h1 : 0 < ‖z‖ := norm_pos_iff.mpr hz
   have h2 := hf _ h1
-  simp only [radialMap, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_norm]
+  simp only [radialMap, norm_mul, Complex.norm_real, Real.norm_eq_abs]
   rw [abs_of_pos (by positivity)]
   field_simp
 
@@ -285,8 +285,8 @@ theorem exists_extension_step [T2Space S] {D E : Set S} (hD : IsClosedDisc D)
       show G₂ (G₁.symm (G₁ z)) = G₂ z
       rw [G₁.symm_apply_apply]
   let ψ₀ : S → ℂ := fun x => if x ∈ D then ψ x else ω (h x)
-  have hψ₀D : ∀ x ∈ D, ψ₀ x = ψ x := fun x hx => if_pos hx
-  have hψ₀n : ∀ x, x ∉ D → ψ₀ x = ω (h x) := fun x hx => if_neg hx
+  have hψ₀D : ∀ x ∈ D, ψ₀ x = ψ x := fun x hx => ite_eq_left hx
+  have hψ₀n : ∀ x, x ∉ D → ψ₀ x = ω (h x) := fun x hx => ite_eq_right hx
   have hE₂c : IsClosed (E \ discInt D) := hE.isClosed.sdiff (hD.isOpen_discInt hman)
   have hcover : D ∪ (E \ discInt D) = E := by
     ext x
@@ -310,7 +310,7 @@ theorem exists_extension_step [T2Space S] {D E : Set S} (hD : IsClosedDisc D)
     rw [← hcover]
     refine ContinuousOn.union_of_isClosed (hψc.congr hψ₀D) ?_ hD.isClosed hE₂c
     refine ContinuousOn.congr ?_ hE₂eq
-    exact hωc.comp_continuousOn (c.hc.mono diff_subset)
+    exact hωc.comp_continuousOn (c.hc.mono sdiff_subset)
   have hhi : InjOn h E := c.gh.injOn
   have hmix : ∀ x ∈ D, ∀ y ∈ E, y ∉ D → ψ x ≠ ω (h y) := by
     intro x hx y hyE hyD he
@@ -406,6 +406,7 @@ theorem exists_disc_of_overlap {D : Set S} (hDY : D ⊆ Y) (hD : IsClosedDisc D)
     {U : Set S} {h : S → ℂ} {g : ℂ → S} (c : BallChart 3 U h g) (hUY : U ⊆ Y)
     (hz : (discInt D ∩ g '' ball 0 1).Nonempty) :
     ∃ D' : Set S, D' ⊆ Y ∧ IsClosedDisc D' ∧ D ⊆ D' ∧ g '' ball 0 1 ⊆ discInt D' := by
+  let _ := hYo
   obtain ⟨D', h1, h2, h3, h4⟩ := exists_disc_merge hint H hns hDY hD c hUY hz
   have hb : ball (0 : ℂ) 1 ⊆ ball 0 3 := ball_subset_ball (by norm_num)
   refine ⟨D', h1, h2, h3, subset_discInt_of_isOpen (fun x _ => hint x) (c.isOpen_image isOpen_ball hb) ?_⟩
@@ -490,7 +491,7 @@ theorem exists_disc_chain (hYne : Y.Nonempty) :
   have hb : closedBall (0 : ℂ) 1 ⊆ ball 0 3 := closedBall_subset_ball (by norm_num)
   have hd₀ := (c.image_disc isClosedDisc_closedBall.1 hb).1
   have hsc := secondCountable_of_manifold hman
-  haveI : LocallyCompactSpace Y := hYo.locallyCompactSpace
+  have : LocallyCompactSpace Y := hYo.locallyCompactSpace
   let E : CompactExhaustion Y := default
   let T := {D : Set S // D ⊆ Y ∧ IsClosedDisc D}
   have hnext : ∀ (n : ℕ) (D : T), ∃ D' : T, D.1 ⊆ discInt D'.1 ∧

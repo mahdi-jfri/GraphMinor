@@ -196,7 +196,7 @@ theorem exists_polygon_map {K : Set ℂ} (hK : IsClosedDisc K) {m : ℕ} (hm : 0
   have hq : Continuous q := by fun_prop
   have hcoe : ∀ x : J, (q x : ℂ) = per m x.1 := fun x => by
     simp only [q, per, cis', Circle.coe_exp]
-  haveI : CompactSpace J := isCompact_iff_compactSpace.mp isCompact_Icc
+  have : CompactSpace J := isCompact_iff_compactSpace.mp isCompact_Icc
   have hqs : Function.Surjective q := fun w => by
     obtain ⟨t, ht, hw⟩ := exists_circle_angle 1 w
     refine ⟨⟨t * m / (2 * Real.pi), by have := ht.1; positivity, ?_⟩, ?_⟩

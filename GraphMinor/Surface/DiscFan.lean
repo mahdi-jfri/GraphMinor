@@ -40,7 +40,8 @@ theorem IsLineWithEnds.ne' {L : Set X} {u v : X} (h : IsLineWithEnds L u v) : u 
   have : f 0 = f 1 := Subtype.ext (by rw [h0, h1, he])
   exact zero_ne_one (f.injective this)
 
-theorem not_third {𝓟 : Set (Set X × Set (Set X))} {r : Set X} (h : {P ∈ 𝓟 | r ∈ P.2}.encard ≤ 2)
+theorem not_third {X : Type u} [TopologicalSpace X]
+    {𝓟 : Set (Set X × Set (Set X))} {r : Set X} (h : {P ∈ 𝓟 | r ∈ P.2}.encard ≤ 2)
     {P P' Q : Set X × Set (Set X)} (hP : P ∈ 𝓟) (hP' : P' ∈ 𝓟) (hQ : Q ∈ 𝓟) (h1 : r ∈ P.2) (h2 : r ∈ P'.2)
     (h3 : r ∈ Q.2) (hne : P ≠ P') (hQ1 : Q ≠ P) (hQ2 : Q ≠ P') : False := by
   classical
@@ -53,9 +54,8 @@ theorem not_third {𝓟 : Set (Set X × Set (Set X))} {r : Set X} (h : {P ∈ �
   rw [encard_insert_of_notMem (by simp [hQ1, hQ2]), encard_pair hne] at h4
   norm_num at h4
 
-variable [T2Space X]
-
-theorem IsFan.rays_of {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y 𝓟) {P : Set X × Set (Set X)} (hP : P ∈ 𝓟)
+theorem IsFan.rays_of {X : Type u} [TopologicalSpace X] [T2Space X]
+    {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y 𝓟) {P : Set X × Set (Set X)} (hP : P ∈ 𝓟)
     {c : Set X} (hc : c ∈ P.2) : ∃ o u v, P.2 = {c, o} ∧ c ≠ o ∧ IsLineWithEnds c y u ∧ IsLineWithEnds o y v ∧
       c ⊆ discBd P.1 ∧ o ⊆ discBd P.1 ∧ c ∩ o = {y} := by
   obtain ⟨r, r', u, u', hR, hrr, hl, hl', hb, hb', hi⟩ := h.rays P hP
@@ -66,10 +66,11 @@ theorem IsFan.rays_of {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y �
     subst hc'
     exact ⟨r, u', u, by rw [hR, pair_comm], hrr.symm, hl', hl, hb', hb, by rw [inter_comm, hi]⟩
 
-variable [T2Space X]
-
+-- Keep both Hausdorff arguments for callers of `@IsFan.merge`.
+set_option linter.overlappingInstances false in
 /-- Merging two members of a fan along a common ray gives a fan. -/
-theorem IsFan.merge {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y 𝓟) {P P' : Set X × Set (Set X)}
+theorem IsFan.merge {X : Type u} [TopologicalSpace X] [T2Space X] [T2Space X]
+    {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y 𝓟) {P P' : Set X × Set (Set X)}
     (hP : P ∈ 𝓟) (hP' : P' ∈ 𝓟) (hne : P ≠ P') {c o o' : Set X} {u : X} (hR : P.2 = {c, o}) (hR' : P'.2 = {c, o'})
     (hoo : o ≠ o') (hco : c ≠ o) (hco' : c ≠ o') (hlc : IsLineWithEnds c y u) (hco1 : c ∩ o = {y}) (hco2 : c ∩ o' = {y})
     (hbc : c ⊆ discBd P.1) (hbc' : c ⊆ discBd P'.1) (hbo : o ⊆ discBd P.1) (hbo' : o' ⊆ discBd P'.1)
@@ -157,7 +158,7 @@ theorem IsFan.merge {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y �
     ext z
     simp only [mem_union, mem_singleton_iff]
     tauto
-  refine ⟨hNnot, ⟨(h.fin.diff).insert _, ?_, ?_, ?_, ?_, ?_⟩, hdisc, hoi, hoi'⟩
+  refine ⟨hNnot, ⟨(h.fin.sdiff).insert _, ?_, ?_, ?_, ?_, ?_⟩, hdisc, hoi, hoi'⟩
   · rintro Q (rfl | hQ)
     · exact hdisc
     · exact h.disc Q hQ.1
@@ -186,7 +187,7 @@ theorem IsFan.merge {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y �
     · let φ : Set X × Set (Set X) → Set X × Set (Set X) := fun Q => if Q = N then (if t = o then P else P') else Q
       have hsub : φ '' {Q ∈ insert N (𝓟 \ {P, P'}) | t ∈ Q.2} ⊆ {Q ∈ 𝓟 | t ∈ Q.2} := by
         rintro _ ⟨Q, ⟨rfl | hQ, htQ⟩, rfl⟩
-        · simp only [φ, if_true]
+        · simp only [φ, ite_true]
           split_ifs with h3
           · exact ⟨hP, by rw [hR, h3]; exact .inr rfl⟩
           · have : t = o' := by
@@ -195,14 +196,14 @@ theorem IsFan.merge {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y �
               · exact h4
             exact ⟨hP', by rw [hR', this]; exact .inr rfl⟩
         · have hQN : Q ≠ N := fun he => hNnot (he ▸ hQ.1)
-          simp only [φ, if_neg hQN]
+          simp only [φ, ite_eq_right hQN]
           exact ⟨hQ.1, htQ⟩
       have hinj : InjOn φ {Q ∈ insert N (𝓟 \ {P, P'}) | t ∈ Q.2} := by
         have hval : ∀ Q ∈ 𝓟 \ {P, P'}, φ Q = Q := fun Q hQ => by
           have hQN : Q ≠ N := fun he => hNnot (he ▸ hQ.1)
-          simp only [φ, if_neg hQN]
+          simp only [φ, ite_eq_right hQN]
         have hvalN : φ N = P ∨ φ N = P' := by
-          simp only [φ, if_true]
+          simp only [φ, ite_true]
           split_ifs
           · exact .inl rfl
           · exact .inr rfl
@@ -254,7 +255,7 @@ theorem IsFan.merge {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y �
       obtain ⟨Q, hQ⟩ := hne𝓠
       by_cases hQN : Q = N
       · subst hQN
-        exact ⟨P, .inr (by rw [if_pos hQ]; exact .inl rfl)⟩
+        exact ⟨P, .inr (by rw [ite_eq_left hQ]; exact .inl rfl)⟩
       · exact ⟨Q, .inl ⟨hQ, hQN⟩⟩
     have hcl' : ∀ Q ∈ 𝓠', ∀ Q' ∈ 𝓟, (Q.2 ∩ Q'.2).Nonempty → Q' ∈ 𝓠' := by
       intro Q hQ Q' hQ' ⟨t, ht1, ht2⟩
@@ -273,11 +274,11 @@ theorem IsFan.merge {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y �
             · exact h1
             · exact absurd hQ (notMem_empty _)
         refine .inr ?_
-        rw [if_pos hNm]
+        rw [ite_eq_left hNm]
         rcases hQ'P with rfl | rfl
         · exact .inl rfl
         · exact .inr rfl
-      · push_neg at hQ'P
+      · push Not at hQ'P
         have hQ'N : Q' ≠ N := fun he => hNnot (he ▸ hQ')
         have hm' : Q' ∈ insert N (𝓟 \ {P, P'}) := .inr ⟨hQ', fun h1 => by
           rcases h1 with h1 | h1
@@ -311,10 +312,13 @@ theorem IsFan.merge {y : X} {𝓟 : Set (Set X × Set (Set X))} (h : IsFan y �
     · have h1 : Q ∈ 𝓠' := hall ▸ hQ.1
       rcases h1 with h1 | h1
       · exact h1.1
-      · rw [if_pos hNm] at h1
+      · rw [ite_eq_left hNm] at h1
         exact absurd h1 hQ.2
 
-theorem IsFan.exists_disc (n : ℕ) : ∀ (y : X) (𝓟 : Set (Set X × Set (Set X))), 𝓟.ncard = n → IsFan y 𝓟 → 𝓟.Nonempty →
+-- Keep the same explicit argument order as `@IsFan.merge`.
+set_option linter.overlappingInstances false in
+theorem IsFan.exists_disc {X : Type u} [TopologicalSpace X] [T2Space X] [T2Space X]
+    (n : ℕ) : ∀ (y : X) (𝓟 : Set (Set X × Set (Set X))), 𝓟.ncard = n → IsFan y 𝓟 → 𝓟.Nonempty →
     ∃ E, IsClosedDisc E ∧ E = (⋃ P ∈ 𝓟, P.1) ∧
       ((∀ P ∈ 𝓟, ∀ r ∈ P.2, ∃ P' ∈ 𝓟, P' ≠ P ∧ r ∈ P'.2) → y ∉ discBd E) ∧
       ((∃ P ∈ 𝓟, ∃ r ∈ P.2, ∀ P' ∈ 𝓟, r ∈ P'.2 → P' = P) → y ∈ discBd E) := by
@@ -331,7 +335,7 @@ theorem IsFan.exists_disc (n : ℕ) : ∀ (y : X) (𝓟 : Set (Set X × Set (Set
     exact absurd hP' hne
   obtain ⟨P', hP', hPP', c, hcP, hcP'⟩ : ∃ P' ∈ 𝓟, P' ≠ P ∧ ∃ c, c ∈ P.2 ∧ c ∈ P'.2 := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     refine hsing (h.conn {P} (by simpa using hP) ⟨P, rfl⟩ ?_).symm
     rintro _ rfl Q hQ ⟨c, hc1, hc2⟩
     by_contra hQne
@@ -389,12 +393,12 @@ theorem IsFan.exists_disc (n : ℕ) : ∀ (y : X) (𝓟 : Set (Set X × Set (Set
       ⟨_, hlo⟩ ⟨_, hlo'⟩
     set N : Set X × Set (Set X) := (P.1 ∪ P'.1, ({o, o'} : Set (Set X))) with hN
     have hlt : (insert N (𝓟 \ {P, P'})).ncard < n := by
-      rw [← hn, ncard_insert_of_notMem (s := 𝓟 \ {P, P'}) (fun h1 => hNnot h1.1) (h.fin.diff)]
+      rw [← hn, ncard_insert_of_notMem (s := 𝓟 \ {P, P'}) (fun h1 => hNnot h1.1) (h.fin.sdiff)]
       have hs : ({P, P'} : Set _) ⊆ 𝓟 := by
         rintro Q (rfl | rfl)
         · exact hP
         · exact hP'
-      have h1 := ncard_diff_add_ncard_of_subset hs h.fin
+      have h1 := ncard_sdiff_add_ncard_of_subset hs h.fin
       rw [ncard_pair hPne] at h1
       omega
     obtain ⟨E, hE, hEu, hc1, hc2⟩ := ih _ hlt y _ rfl hfan ⟨N, .inl rfl⟩

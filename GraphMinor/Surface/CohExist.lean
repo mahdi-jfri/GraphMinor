@@ -29,15 +29,15 @@ theorem gx_zero (V : ℕ → A) (p : ℕ) : gx a b c V p 0 = Sm a b c V p := by
   unfold gx st
   by_cases h : sgn a b c p
   · simp [h, ofs]
-  · simp only [h, Bool.false_eq_true, if_false, ofs]
-    rw [if_neg (by norm_num), Sm_succ, lv, if_neg h]
+  · simp only [h, Bool.false_eq_true, ite_false, ofs]
+    rw [ite_eq_right (by norm_num), Sm_succ, lv, ite_eq_right h]
     abel
 
 theorem gx_one (V : ℕ → A) (p : ℕ) : gx a b c V p 1 = Sm a b c V (p + 1) := by
   unfold gx st
   by_cases h : sgn a b c p
-  · simp only [h, if_true, ofs]
-    rw [if_neg (by norm_num), Sm_succ, lv, if_pos h]
+  · simp only [h, ite_true, ofs]
+    rw [ite_eq_right (by norm_num), Sm_succ, lv, ite_eq_left h]
   · simp [h, ofs]
 
 theorem gx_congr (V : ℕ → A) (hV : Sm a b c V (4 * a + 2 * b + 3 * c + 2) = 0) {p p' : ℕ} {u u' : ℝ}
@@ -53,7 +53,7 @@ theorem gx_congr (V : ℕ → A) (hV : Sm a b c V (4 * a + 2 * b + 3 * c + 2) = 
     rfl
   have hend : ∀ v ∈ Icc (0 : ℝ) 1, v ∉ Ioo (0 : ℝ) 1 → v = 0 ∨ v = 1 := fun v hv hv' => by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     exact hv' ⟨lt_of_le_of_ne hv.1 (Ne.symm hc.1), lt_of_le_of_ne hv.2 hc.2⟩
   have key : ∀ (q : ℕ) (v : ℝ), v = 0 ∨ v = 1 → ∃ j : ℕ, (j : ℝ) = q + v ∧ j ≤ q + 1 ∧
       gx a b c V q v = Sm a b c V j := by
@@ -103,7 +103,7 @@ theorem gz_per (V : ℕ → A) (hV : Sm a b c V (4 * a + 2 * b + 3 * c + 2) = 0)
     gz a b c V (per (4 * a + 2 * b + 3 * c + 2) (p + u)) = gx a b c V p u := by
   have hex : ∃ x : ℕ × ℝ, x.1 < 4 * a + 2 * b + 3 * c + 2 ∧ x.2 ∈ Icc (0 : ℝ) 1 ∧
       per (4 * a + 2 * b + 3 * c + 2) (x.1 + x.2) = per (4 * a + 2 * b + 3 * c + 2) (p + u) := ⟨(p, u), hp, hu, rfl⟩
-  rw [gz, dif_pos hex]
+  rw [gz, dite_eq_left hex]
   obtain ⟨h1, h2, h3⟩ := hex.choose_spec
   exact gx_congr V hV h1 hp h2 hu h3
 

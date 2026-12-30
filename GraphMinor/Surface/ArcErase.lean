@@ -190,8 +190,8 @@ theorem exists_arc_step [T2Space X] {a g : 𝕀 → X} (ha : IsArcMap a) (hg : I
   have ht₂1' : t₂ < 1 := lt_of_le_of_ne unitInterval.le_one' ht₂1
   -- the set that survives off `g`
   have hFF : FinConn (range a \ G₀ ∩ a '' (Iio t₁) ∪ (range a \ G₀ ∩ a '' (Ioi t₂))) :=
-    (hF.inter_arc ha diff_subset ordConnected_Iio).union
-      (hF.inter_arc ha diff_subset ordConnected_Ioi)
+    (hF.inter_arc ha sdiff_subset ordConnected_Iio).union
+      (hF.inter_arc ha sdiff_subset ordConnected_Ioi)
   have hpart₁ : IsArcMap (subArc a 0 t₁) := ha.sub ht₁0.symm
   have hpart₃ : IsArcMap (subArc a t₂ 1) := ha.sub ht₂1
   by_cases heq : t₁ = t₂
@@ -300,7 +300,7 @@ theorem exists_erase [T2Space X] (L : List (𝕀 → X)) (hL : ∀ g ∈ L, IsAr
   induction L with
   | nil =>
     refine ⟨a, ha, rfl, rfl, subset_union_left, ?_⟩
-    simp only [List.not_mem_nil, iUnion_of_empty, iUnion_empty, diff_empty]
+    simp only [List.not_mem_nil, iUnion_of_empty, iUnion_empty, sdiff_empty]
     exact finConn_of_isPreconnected (isPreconnected_range ha.1)
   | cons g L ih =>
     obtain ⟨a₁, ha₁, h10, h11, h12, h13⟩ := ih (fun g' hg' => hL g' (.tail _ hg'))
@@ -578,7 +578,7 @@ theorem exists_tame_pair {Y : Type u} [MetricSpace Y] (G : List (𝕀 → Y)) (h
       (fun g hg => (hLa g hg).1) ha2
     have e2 := hsdiff (c := b) (c' := b') (L' := Lb) (fun g hg h => by simp [Lb, hg, h])
       (fun g hg => (hLb g hg).1) hb2
-    rw [union_diff_distrib, e1, e2]
+    rw [union_sdiff_distrib, e1, e2]
     exact ha3.union hb3
 
 end GraphMinor.Surface

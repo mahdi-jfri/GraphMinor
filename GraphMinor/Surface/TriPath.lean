@@ -18,7 +18,8 @@ local notation "𝕀" => unitInterval
 
 variable {X : Type} [TopologicalSpace X] [T2Space X]
 
-theorem IsLineWithEnds.isPreconnected_self {L : Set X} {u v : X} (hl : IsLineWithEnds L u v) : IsPreconnected L := by
+theorem IsLineWithEnds.isPreconnected_self {X : Type} [TopologicalSpace X] [T2Space X]
+    {L : Set X} {u v : X} (hl : IsLineWithEnds L u v) : IsPreconnected L := by
   obtain ⟨a, ha, hr, -, -⟩ := hl.exists_arc
   rw [← hr]
   exact isPreconnected_range ha.1
@@ -105,7 +106,7 @@ theorem IsGraph.exists_subdiv {V : Set X} {E : Set (Set X)} (hg : IsGraph V E) (
   have hYf : ∀ {Y : Set (Set X)}, Y ⊆ E → Y.Finite := fun h => hfinE.subset h
   by_cases hbase : (L ∩ V) \ {u, v} = ∅
   · have hi : L ∩ V = {u, v} := by
-      refine Subset.antisymm (diff_eq_empty.mp hbase) ?_
+      refine Subset.antisymm (sdiff_eq_empty.mp hbase) ?_
       rintro y (rfl | rfl)
       · exact ⟨hl.left_mem, hu⟩
       · exact ⟨hl.right_mem, hv⟩

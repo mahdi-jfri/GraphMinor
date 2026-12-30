@@ -468,7 +468,7 @@ theorem exists_disc_around [T2Space S] (hman : ∀ x : S, IsManifoldPoint x) {Δ
           obtain ⟨i, hi, hzi⟩ := mem_iUnion₂.mp hzM
           exact Set.disjoint_left.mp (hsep2 k i (by omega) hi.1 hi.2.symm) hz hzi⟩
       refine ⟨D', g6, g2.trans g7, g8.trans (union_subset g3 ?_), ?_, ?_⟩
-      · exact (diff_subset).trans subset_union_right
+      · exact (sdiff_subset).trans subset_union_right
       · intro i hi
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi' | rfl
         · exact (g4 i hi').trans (discInt_mono hman g1 g7)

@@ -266,7 +266,7 @@ theorem continuousOn_upE (n : ℕ) : ContinuousOn (upE n) (closedBall 0 1) := by
       by_cases hw : w = 1
       · subst hw
         simp
-      · simp [hw]
+      · simp
     rw [h3, nhdsWithin_insert]
     refine Tendsto.sup ?_ h2
     rw [tendsto_pure_left]

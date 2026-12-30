@@ -24,6 +24,7 @@ universe u
 
 theorem isPreconnected_punctured_ball (w : EuclideanPlane) {r : ℝ} (hr : 0 < r) :
     IsPreconnected (ball w r \ {w}) := by
+  let _ := hr
   have hrk : 1 < Module.rank ℝ EuclideanPlane := by
     rw [← Module.finrank_eq_rank]
     simp [EuclideanPlane]
@@ -54,6 +55,7 @@ theorem isPreconnected_punctured_ball (w : EuclideanPlane) {r : ℝ} (hr : 0 < r
 
 theorem isPreconnected_punctured_half (w : EuclideanPlane) (hw : w 0 = 0) {r : ℝ} (hr : 0 < r) :
     IsPreconnected ((ball w r ∩ {x | 0 ≤ x 0}) \ {w}) := by
+  let _ := hr
   let e : EuclideanPlane := EuclideanSpace.single 0 1
   have he0 : e 0 = 1 := by simp [e]
   have hen : ‖e‖ = 1 := by simp [e]
@@ -209,7 +211,7 @@ theorem IsManifoldPoint.exists_punctured {X : Type u} [TopologicalSpace X] {v : 
     have hind : IsInducing (Subtype.val : V → EuclideanHalfSpace 2) := IsInducing.subtypeVal
     have hpc : IsPreconnected (Subtype.val ⁻¹' (O' \ {(φ vU).1}) : Set V) := by
       refine hind.isPreconnected_image.mp ?_
-      rw [image_preimage_eq_inter_range, Subtype.range_coe, inter_eq_left.mpr (diff_subset.trans hVO)]
+      rw [image_preimage_eq_inter_range, Subtype.range_coe, inter_eq_left.mpr (sdiff_subset.trans hVO)]
       exact hconn
     exact hpc.image _ (continuous_subtype_val.comp φ.symm.continuous).continuousOn
 
@@ -242,7 +244,7 @@ theorem isCompact_stp {W : ℕ → List Letter} (hW : {i | W i ≠ []}.Finite) :
   have e : {x : (ℕ × ℂ) × (ℕ × ℂ) | Stp W x.1 x.2} = ⋃ x ∈ ((Sd ×ˢ Sd) ∩ {x | (x.1.1, x.1.2.1) ≠ (x.2.1, x.2.2.1) ∧
       ∃ k, (W x.1.1)[x.1.2.1]? = some (k, x.1.2.2) ∧ (W x.2.1)[x.2.2.1]? = some (k, x.2.2.2)}), pc x := by
     ext ⟨a, b⟩
-    simp only [mem_setOf_eq, mem_iUnion, exists_prop]
+    simp only [mem_ofPred_eq, mem_iUnion, exists_prop]
     constructor
     · rintro ⟨i, j, p, q, k, ε, ε', t, h1, h2, h3, ht, rfl, rfl⟩
       exact ⟨((i, p, ε), (j, q, ε')), ⟨⟨⟨k, h1⟩, ⟨k, h2⟩⟩, h3, k, h1, h2⟩, t, ht, rfl⟩
@@ -315,13 +317,13 @@ theorem prel_of_vertex (hW : {i | W i ≠ []}.Finite) (hc : ContinuousOn f (Dsk 
     exact hyB.2.2 (.trans _ _ _ hxA.2.2 (.rel _ _ hs2))
   let C1 : Set X := f '' (Dsk W \ (UA ∪ UB))
   have hC1c : IsCompact C1 :=
-    (hDc.diff (hUA.union hU₀)).image_of_continuousOn (hc.mono diff_subset)
+    (hDc.diff (hUA.union hU₀)).image_of_continuousOn (hc.mono sdiff_subset)
   have hvC1 : v ∉ C1 := by
     rintro ⟨z, ⟨hzD, hz⟩, hfz⟩
     by_cases hp : PRel W a z
     · exact hz (.inl (hAUA ⟨hzD, hfz, hp⟩))
     · exact hz (.inr (hBU₀ ⟨hzD, hfz, hp⟩))
-  have hC2f : (V \ {v}).Finite := hV.subset diff_subset
+  have hC2f : (V \ {v}).Finite := hV.subset sdiff_subset
   let N : Set X := (C ∪ C1 ∪ (V \ {v}))ᶜ
   have hN : IsOpen N := ((hCc.isClosed.union hC1c.isClosed).union hC2f.isClosed).isOpen_compl
   have hvN : v ∈ N := by
@@ -332,8 +334,8 @@ theorem prel_of_vertex (hW : {i | W i ≠ []}.Finite) (hc : ContinuousOn f (Dsk 
   obtain ⟨N', hN', hvN', hsub, hconn⟩ := hv.exists_punctured hN hvN
   let FA : Set X := f '' (Dsk W \ UB)
   let FB : Set X := f '' (Dsk W \ UA)
-  have hFA : IsClosed FA := ((hDc.diff hU₀).image_of_continuousOn (hc.mono diff_subset)).isClosed
-  have hFB : IsClosed FB := ((hDc.diff hUA).image_of_continuousOn (hc.mono diff_subset)).isClosed
+  have hFA : IsClosed FA := ((hDc.diff hU₀).image_of_continuousOn (hc.mono sdiff_subset)).isClosed
+  have hFB : IsClosed FB := ((hDc.diff hUA).image_of_continuousOn (hc.mono sdiff_subset)).isClosed
   have hcov : N' \ {v} ⊆ FA ∪ FB := by
     rintro y ⟨hy, -⟩
     have h1 : y ∈ f '' Dsk W := hs ▸ mem_univ y

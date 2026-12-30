@@ -87,7 +87,7 @@ theorem continuous_twistMap {μ : I × Circle → Circle} (hμ : Continuous μ) 
       funext x
       show twistMap μ x.1 = _
       simp only [twistMap]
-      rw [dif_neg x.2]
+      rw [dite_eq_right x.2]
     rw [heq]
     refine Continuous.mul (by fun_prop) (continuous_induced_dom.comp (hμ.comp ?_))
     exact (continuous_twistParam.comp (by fun_prop)).prodMk continuous_unitOf
@@ -104,7 +104,7 @@ theorem exists_twist {h : Circle ≃ₜ Circle} (hh : PreservesCircleOrientation
     · subst hz
       exact (norm_eq_zero.mp (by simpa using hn.symm)).symm
     · have hw : w ≠ 0 := fun h => hz (norm_eq_zero.mp (by simpa [h] using hn))
-      simp only [twistMap, dif_neg hz, dif_neg hw] at he
+      simp only [twistMap, dite_eq_right hz, dite_eq_right hw] at he
       rw [← hn] at he
       have hr : ((‖z‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hz
       have h1 := Circle.ext (mul_left_cancel₀ hr he)
@@ -120,7 +120,7 @@ theorem exists_twist {h : Circle ≃ₜ Circle} (hh : PreservesCircleOrientation
       refine ⟨((‖w‖ : ℝ) : ℂ) * v, ?_⟩
       have hnorm : ‖((‖w‖ : ℝ) : ℂ) * v‖ = ‖w‖ := by
         rw [norm_mul, Complex.norm_real, Circle.norm_coe, mul_one, norm_norm]
-      simp only [twistMap, dif_neg hne]
+      simp only [twistMap, dite_eq_right hne]
       rw [unitOf_mul _ hpos v hne, hnorm]
       have hv' : μ (twistParam ‖w‖, v) = unitOf w hw := hv
       rw [hv', norm_mul_unitOf]
@@ -134,14 +134,14 @@ theorem exists_twist {h : Circle ≃ₜ Circle} (hh : PreservesCircleOrientation
   refine ⟨Θ, fun z hz => ?_, fun z => norm_twistMap μ z, fun w => ?_⟩
   · have hz0 : z ≠ 0 := fun h => by simp [h] at hz; linarith
     rw [hΘ]
-    simp only [twistMap, dif_neg hz0]
+    simp only [twistMap, dite_eq_right hz0]
     rw [twistParam_high hz, hμ1, norm_mul_unitOf]
   · have hw : (w : ℂ) ≠ 0 := Circle.coe_ne_zero w
     have hu : unitOf (w : ℂ) hw = w := by
-      have := unitOf_mul 1 one_pos w (by simpa using hw)
+      have := unitOf_mul 1 one_pos w (by simp)
       simpa using this
     rw [hΘ]
-    simp only [twistMap, dif_neg hw]
+    simp only [twistMap, dite_eq_right hw]
     rw [Circle.norm_coe, twistParam_low le_rfl, hμ0, hu]
     simp
 

@@ -61,12 +61,12 @@ theorem exists_collar (hS : IsSurface S) {C U : Set S} (hC : IsCuff C) (φ : Cir
     (Homeomorph.setCongr hbd.symm)
   have hp : ∀ w, (p w).1 = ι (φ w).1 := fun _ => rfl
   obtain ⟨c, c', hcc, hcc', hcm, hcm', hl, hr, hc1, hc2, hcw⟩ := exists_disc_collar hΔ hΔ' h2 p
-  haveI : Nonempty S := ⟨(φ 1).1⟩
+  have : Nonempty S := ⟨(φ 1).1⟩
   obtain ⟨j, hjc, hjl⟩ := exists_inv_of_compactOn isCompact_univ hι.continuous.continuousOn
     hιi.injOn
   rw [image_univ] at hjc
   let Λ : Set ℂ := closedBall 0 2 \ ball 0 1
-  have hΛ2 : Λ ⊆ closedBall 0 2 := diff_subset
+  have hΛ2 : Λ ⊆ closedBall 0 2 := sdiff_subset
   have hcw' : ∀ w : Circle, c w = ι (φ w).1 := fun w => (hcw w).trans (hp w)
   have hsph : ∀ w : Circle, (w : ℂ) ∈ closedBall (0 : ℂ) 2 := fun w => by
     rw [mem_closedBall_zero_iff, Circle.norm_coe]
@@ -378,19 +378,19 @@ theorem move_cuff : MoveCuffStatement.{u} := by
   have hαb : ∀ k, α (b k) = b (M k) := fun k => by
     have hx : b k ∈ A := ⟨k, rfl⟩
     show (if hx : b k ∈ A then b (M (e.symm ⟨b k, hx⟩)) else b k) = _
-    rw [dif_pos hx]
+    rw [dite_eq_left hx]
     congr 2
     exact e.symm_apply_apply k
-  have hαn : ∀ x, x ∉ A → α x = x := fun x hx => dif_neg hx
+  have hαn : ∀ x, x ∉ A → α x = x := fun x hx => dite_eq_right hx
   let V : Set S := A \ b '' {x | x.2 = 1}
   have hAc : IsClosed A := hemb.isClosed_range
   have hVo : IsOpen V := hopen
   have hcA : ContinuousOn α A := by
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     have : A.domRestrict α = fun x : A => b (M (e.symm x)) := by
       ext x
       show (if hx : x.1 ∈ A then b (M (e.symm ⟨x.1, hx⟩)) else x.1) = _
-      rw [dif_pos x.2]
+      rw [dite_eq_left x.2]
     rw [this]
     exact hbc.comp (hMc.comp e.symm.continuous)
   have hcV : ContinuousOn α Vᶜ := by

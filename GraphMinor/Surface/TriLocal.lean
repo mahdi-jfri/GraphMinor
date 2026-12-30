@@ -149,11 +149,15 @@ namespace IsTriang
 
 variable {V : Set X} {E 𝓕 : Set (Set X)}
 
-theorem mem_bd (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ 𝓕) {y : X} (hy : y ∈ Φ) (hyE : y ∈ ⋃₀ E) : y ∈ discBd Φ := by
+theorem mem_bd {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)}
+    (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ 𝓕) {y : X} (hy : y ∈ Φ) (hyE : y ∈ ⋃₀ E) : y ∈ discBd Φ := by
   by_contra hn
   exact Set.disjoint_left.mp (h.dis.int Φ hΦ) ⟨hy, hn⟩ hyE
 
-theorem mem_bd_of_ne (h : IsTriang V E 𝓕) {Φ Φ' : Set X} (hΦ : Φ ∈ 𝓕) (hΦ' : Φ' ∈ 𝓕) (hne : Φ ≠ Φ') {y : X} (hy : y ∈ Φ)
+theorem mem_bd_of_ne {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)}
+    (h : IsTriang V E 𝓕) {Φ Φ' : Set X} (hΦ : Φ ∈ 𝓕) (hΦ' : Φ' ∈ 𝓕) (hne : Φ ≠ Φ') {y : X} (hy : y ∈ Φ)
     (hy' : y ∈ Φ') : y ∈ discBd Φ := by
   by_contra hn
   exact Set.disjoint_left.mp (h.dis.disj Φ hΦ Φ' hΦ' hne) ⟨hy, hn⟩ hy'
@@ -178,7 +182,9 @@ theorem exists_inner (h : IsTriang V E 𝓕) {e : Set X} (he : e ∈ E) : ∃ x 
   obtain ⟨x, hx, hn⟩ := hne
   exact ⟨x, hx, fun hV => hn (hi ▸ ⟨hx, hV⟩)⟩
 
-theorem ends_ncard (h : IsTriang V E 𝓕) {e : Set X} (he : e ∈ E) : (e ∩ V).ncard = 2 := by
+theorem ends_ncard {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)}
+    (h : IsTriang V E 𝓕) {e : Set X} (he : e ∈ E) : (e ∩ V).ncard = 2 := by
   obtain ⟨u, v, huv, -, hi⟩ := h.dis.graph.edge e he
   rw [hi, ncard_pair huv]
 
@@ -191,7 +197,7 @@ theorem face_pair (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ 𝓕) {a b 
   have h3 := h.three Φ hΦ
   have hsub : ({a, b} : Set X) ⊆ Φ ∩ V := insert_subset ha (singleton_subset_iff.mpr hb)
   have hc1 : ((Φ ∩ V) \ {a, b}).ncard = 1 := by
-    rw [ncard_diff hsub (Set.toFinite _), h3, ncard_pair hab]
+    rw [ncard_sdiff hsub (Set.toFinite _), h3, ncard_pair hab]
   obtain ⟨c, hc⟩ := ncard_eq_one.mp hc1
   have hcm : c ∈ (Φ ∩ V) \ {a, b} := hc ▸ rfl
   have hall : ∀ y ∈ Φ ∩ V, y = a ∨ y = b ∨ y = c := fun y hy => by

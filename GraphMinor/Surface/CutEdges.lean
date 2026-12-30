@@ -62,7 +62,11 @@ variable (h : WordEdges W f V E A lab)
 
 include h
 
-theorem extI_mem {e : Set S} (he : e ∈ E) (t : ℝ) : extI (A e) t ∈ e :=
+omit h in
+theorem extI_mem {S : Type u} [TopologicalSpace S] [T2Space S] {W : ℕ → List Letter}
+    {f : ℕ × ℂ → S} {V : Set S} {E : Set (Set S)} {A : Set S → 𝕀 → S} {lab : Set S → ℕ}
+    (h : WordEdges W f V E A lab)
+    {e : Set S} (he : e ∈ E) (t : ℝ) : extI (A e) t ∈ e :=
   (h.arc e he).2.1.subset ⟨_, rfl⟩
 
 theorem extI_notMem {e : Set S} (he : e ∈ E) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) : extI (A e) t ∉ V := by
@@ -77,7 +81,11 @@ theorem extI_notMem {e : Set S} (he : e ∈ E) {t : ℝ} (ht : t ∈ Ioo (0 : �
   · have h2 : extI (A e) t = extI (A e) 1 := h1.trans (extI_coe (A e) 1).symm
     exact ht.2.ne (hinj ht' ⟨zero_le_one, le_rfl⟩ h2)
 
-theorem extI_mem_V {e : Set S} (he : e ∈ E) (b : Bool) : extI (A e) (eo b) ∈ V := by
+omit h in
+theorem extI_mem_V {S : Type u} [TopologicalSpace S] [T2Space S] {W : ℕ → List Letter}
+    {f : ℕ × ℂ → S} {V : Set S} {E : Set (Set S)} {A : Set S → 𝕀 → S} {lab : Set S → ℕ}
+    (h : WordEdges W f V E A lab)
+    {e : Set S} (he : e ∈ E) (b : Bool) : extI (A e) (eo b) ∈ V := by
   have h1 : A e 0 ∈ e ∩ V := (h.arc e he).2.2 ▸ mem_insert _ _
   have h2 : A e 1 ∈ e ∩ V := (h.arc e he).2.2 ▸ mem_insert_of_mem _ rfl
   cases b
@@ -94,22 +102,30 @@ theorem corner_of_side {i p k : ℕ} {e' : Bool} (h1 : (W i)[p]? = some (k, e'))
     (hV : f (spt W i p u) ∈ V) : ∃ b, eo b = u := by
   obtain ⟨e, he, -, h3⟩ := h.side _ _ _ _ h1
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have h4 : u ∈ Ioo (0 : ℝ) 1 := ⟨lt_of_le_of_ne hu.1 (fun h0 => hc false (by simp [eo, h0])),
     lt_of_le_of_ne hu.2 (fun h0 => hc true (by simp [eo, h0]))⟩
   have h5 : ofs e' u ∈ Ioo (0 : ℝ) 1 := by
-    cases e' <;> simp only [ofs, Bool.false_eq_true, if_true, if_false]
+    cases e' <;> simp only [ofs, Bool.false_eq_true, ite_true, ite_false]
     · exact ⟨by linarith [h4.2], by linarith [h4.1]⟩
     · exact h4
   rw [h3 u hu] at hV
   exact h.extI_notMem he h5 hV
 
-theorem eo_inj {e : Set S} (he : e ∈ E) {a b : Bool} (he' : extI (A e) (eo a) = extI (A e) (eo b)) : a = b := by
+omit h in
+theorem eo_inj {S : Type u} [TopologicalSpace S] [T2Space S] {W : ℕ → List Letter}
+    {f : ℕ × ℂ → S} {V : Set S} {E : Set (Set S)} {A : Set S → 𝕀 → S} {lab : Set S → ℕ}
+    (h : WordEdges W f V E A lab)
+    {e : Set S} (he : e ∈ E) {a b : Bool} (he' : extI (A e) (eo a) = extI (A e) (eo b)) : a = b := by
   have h1 := extI_injOn (h.arc e he).1.2 (eo_mem a) (eo_mem b) he'
   cases a <;> cases b <;> simp [eo] at h1 ⊢
 
+omit h in
 /-- A point of the discs on an edge is on a side along an edge. -/
-theorem exists_side {a : ℕ × ℂ} (ha : a ∈ Dsk W) (hE : f a ∈ ⋃₀ E) :
+theorem exists_side {S : Type u} [TopologicalSpace S] [T2Space S] {W : ℕ → List Letter}
+    {f : ℕ × ℂ → S} {V : Set S} {E : Set (Set S)} {A : Set S → 𝕀 → S} {lab : Set S → ℕ}
+    (h : WordEdges W f V E A lab)
+    {a : ℕ × ℂ} (ha : a ∈ Dsk W) (hE : f a ∈ ⋃₀ E) :
     ∃ p e', ∃ e ∈ E, ∃ u ∈ Icc (0 : ℝ) 1, (W a.1)[p]? = some (lab e, e') ∧ a = spt W a.1 p u ∧
       f a = extI (A e) (ofs e' u) := by
   obtain ⟨p, k, e', u, hu, h1, h2⟩ := exists_spt ha (h.circ a ha hE)
@@ -122,10 +138,10 @@ theorem corner_of {a : ℕ × ℂ} (ha : a ∈ Dsk W) (hE : f a ∈ ⋃₀ E) (h
   obtain ⟨p, e', e, he, u, hu, h1, h2, h3⟩ := h.exists_side ha hE
   have hend : u = 0 ∨ u = 1 := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have h4 : u ∈ Ioo (0 : ℝ) 1 := ⟨lt_of_le_of_ne hu.1 (Ne.symm hc.1), lt_of_le_of_ne hu.2 hc.2⟩
     have h5 : ofs e' u ∈ Ioo (0 : ℝ) 1 := by
-      cases e' <;> simp only [ofs, Bool.false_eq_true, if_true, if_false]
+      cases e' <;> simp only [ofs, Bool.false_eq_true, ite_true, ite_false]
       · exact ⟨by linarith [h4.2], by linarith [h4.1]⟩
       · exact h4
     exact h.extI_notMem he h5 (h3 ▸ hV)
@@ -151,7 +167,7 @@ theorem exists_sides {e : Set S} (he : e ∈ E) (hb : edgeMid A e ∉ bd S) : �
     exact h.extI_notMem he hmid h4
   subst hee
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hfree : FreeSide W a.1 p := by
     intro j q k e₁ e₂ h4 h5
     have hk : (k, e₁) = (lab e'', e') := by
@@ -217,7 +233,10 @@ theorem EdgeSides.mem (s : EdgeSides W k i p j q e₁ e₂) (hP : IsPaired W) (g
     simp [EdgeSides.end₂, xn_xn]
 
 /-- The sides of the edges in `D`. -/
-theorem WordEdges.f_end₁ (h : WordEdges W f V E A lab) {e : Set S} (he : e ∈ E)
+theorem WordEdges.f_end₁ {S : Type u} [TopologicalSpace S] [T2Space S] {W : ℕ → List Letter}
+    {f : ℕ × ℂ → S} {V : Set S} {E : Set (Set S)} {A : Set S → 𝕀 → S} {lab : Set S → ℕ}
+    {i p j q : ℕ} {e₁ e₂ : Bool}
+    (h : WordEdges W f V E A lab) {e : Set S} (he : e ∈ E)
     (s : EdgeSides W (lab e) i p j q e₁ e₂) (τ : Bool) : f (spe W (s.end₁ τ)) = extI (A e) (eo τ) := by
   obtain ⟨e', he', hl, h1⟩ := h.side _ _ _ _ s.one
   obtain rfl := h.lab_inj he' he hl
@@ -226,7 +245,10 @@ theorem WordEdges.f_end₁ (h : WordEdges W f V E A lab) {e : Set S} (he : e ∈
   simp only [spe, EdgeSides.end₁, eo_xn]
   exact h2
 
-theorem WordEdges.f_end₂ (h : WordEdges W f V E A lab) {e : Set S} (he : e ∈ E)
+theorem WordEdges.f_end₂ {S : Type u} [TopologicalSpace S] [T2Space S] {W : ℕ → List Letter}
+    {f : ℕ × ℂ → S} {V : Set S} {E : Set (Set S)} {A : Set S → 𝕀 → S} {lab : Set S → ℕ}
+    {i p j q : ℕ} {e₁ e₂ : Bool}
+    (h : WordEdges W f V E A lab) {e : Set S} (he : e ∈ E)
     (s : EdgeSides W (lab e) i p j q e₁ e₂) (τ : Bool) : f (spe W (s.end₂ τ)) = extI (A e) (eo τ) := by
   obtain ⟨e', he', hl, h1⟩ := h.side _ _ _ _ s.two
   obtain rfl := h.lab_inj he' he hl
@@ -394,13 +416,17 @@ theorem WordEdges.vertex_cut (h : WordEdges W f V E A lab) {D : Set (Set S)} (hD
           · exact .inr (.inr (.inr h5)))
     exact ⟨h1, hwrap h2⟩
 
-theorem WordEdges.f_side (h : WordEdges W f V E A lab) {e : Set S} (he : e ∈ E) (hs : (W i)[p]? = some (lab e, e₁)) {u : ℝ}
+theorem WordEdges.f_side {S : Type u} [TopologicalSpace S] [T2Space S] {W : ℕ → List Letter}
+    {f : ℕ × ℂ → S} {V : Set S} {E : Set (Set S)} {A : Set S → 𝕀 → S} {lab : Set S → ℕ}
+    {i p : ℕ} {e₁ : Bool}
+    (h : WordEdges W f V E A lab) {e : Set S} (he : e ∈ E) (hs : (W i)[p]? = some (lab e, e₁)) {u : ℝ}
     (hu : u ∈ Icc (0 : ℝ) 1) : f (spt W i p u) = extI (A e) (ofs e₁ u) := by
   obtain ⟨e', he', hl, h1⟩ := h.side _ _ _ _ hs
   obtain rfl := h.lab_inj he' he hl
   exact h1 u hu
 
-theorem image_extI (a : 𝕀 → S) : extI a '' Icc 0 1 = range a := by
+theorem image_extI {S : Type u} [TopologicalSpace S] [T2Space S]
+    (a : 𝕀 → S) : extI a '' Icc 0 1 = range a := by
   ext z
   constructor
   · rintro ⟨t, -, rfl⟩
@@ -409,13 +435,13 @@ theorem image_extI (a : 𝕀 → S) : extI a '' Icc 0 1 = range a := by
     exact ⟨t, t.2, extI_coe a t⟩
 
 theorem ofs_Ioo (e : Bool) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) : ofs e t ∈ Ioo (0 : ℝ) 1 := by
-  cases e <;> simp only [ofs, Bool.false_eq_true, if_true, if_false]
+  cases e <;> simp only [ofs, Bool.false_eq_true, ite_true, ite_false]
   · exact ⟨by linarith [ht.2], by linarith [ht.1]⟩
   · exact ht
 
 theorem continuous_spt_ofs (W : ℕ → List Letter) (i p : ℕ) (e : Bool) : Continuous fun t => spt W i p (ofs e t) := by
   have h1 : Continuous fun t : ℝ => ofs e t := by
-    cases e <;> simp only [ofs, Bool.false_eq_true, if_true, if_false] <;> fun_prop
+    cases e <;> simp only [ofs, Bool.false_eq_true, ite_true, ite_false] <;> fun_prop
   exact continuous_const.prodMk ((continuous_per _).comp (continuous_const.add h1))
 
 /-- A map that respects the pasting descends to the quotient. -/
@@ -423,9 +449,9 @@ theorem exists_descend {Y T : Type*} [TopologicalSpace Y] [TopologicalSpace T] [
     (hW : FinW W') {g : ℕ × ℂ → Y} (hg : Presents W' g) {f : ℕ × ℂ → T} (hf : ContinuousOn f (Dsk W'))
     (hr : ∀ a ∈ Dsk W', ∀ b ∈ Dsk W', PRel W' a b → f a = f b) :
     ∃ ψ : Y → T, Continuous ψ ∧ ∀ a ∈ Dsk W', ψ (g a) = f a := by
-  haveI : CompactSpace (Dsk W') := isCompact_iff_compactSpace.mp (isCompact_Dsk hW)
+  have : CompactSpace (Dsk W') := isCompact_iff_compactSpace.mp (isCompact_Dsk hW)
   let gr : Dsk W' → Y := fun a => g a.1
-  have hc : Continuous gr := continuousOn_iff_continuous_restrict.mp hg.1
+  have hc : Continuous gr := continuousOn_iff_continuous_domRestrict.mp hg.1
   have hs : Function.Surjective gr := fun y => by
     obtain ⟨a, ha, rfl⟩ : y ∈ g '' Dsk W' := hg.2.1 ▸ mem_univ y
     exact ⟨⟨a, ha⟩, rfl⟩
@@ -438,7 +464,7 @@ theorem exists_descend {Y T : Type*} [TopologicalSpace Y] [TopologicalSpace T] [
   rw [hq.continuous_iff]
   have e : ψ ∘ gr = fun a : Dsk W' => f a.1 := funext fun a => hψ a.1 a.2
   rw [e]
-  exact continuousOn_iff_continuous_restrict.mp hf
+  exact continuousOn_iff_continuous_domRestrict.mp hf
 
 /-- The cut surface over the union of a set `D` of edges, with two lifts of each edge. -/
 theorem WordEdges.cut_space (h : WordEdges W f V E A lab) {D : Set (Set S)} (hD : D ⊆ E)
@@ -495,7 +521,7 @@ theorem WordEdges.cut_space (h : WordEdges W f V E A lab) {D : Set (Set S)} (hD 
       · obtain ⟨τ, rfl⟩ := hend
         rw [← hspe, ← hspe'] at hpr
         exact (hv τ).1 hpr
-      · push_neg at hend
+      · push Not at hend
         have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨lt_of_le_of_ne ht.1 fun h0 => hend false (by simp [eo, h0]),
           lt_of_le_of_ne ht.2 fun h0 => hend true (by simp [eo, h0])⟩
         have hu := ofs_Ioo e₁ ht'
@@ -530,7 +556,7 @@ theorem WordEdges.cut_space (h : WordEdges W f V E A lab) {D : Set (Set S)} (hD 
           have := (hgeq (spe_mem _) ha).mpr h1
           rw [hspe'] at this
           exact this
-      · push_neg at hend
+      · push Not at hend
         have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨lt_of_le_of_ne ht.1 fun h0 => hend false (by simp [eo, h0]),
           lt_of_le_of_ne ht.2 fun h0 => hend true (by simp [eo, h0])⟩
         have hu := ofs_Ioo e₁ ht'

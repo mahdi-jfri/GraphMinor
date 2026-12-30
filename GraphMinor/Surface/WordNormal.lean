@@ -102,7 +102,7 @@ theorem step_cap {R X Y Z P Q S : List Letter} {x : Letter} {a b c : ℕ} (hI : 
     omega
   have hx := h10 x.1
   rw [hc] at hx
-  simp only [if_true] at hx
+  simp only [ite_true] at hx
   have hP : NoLab P x.1 := noLab_of_cnt (by omega)
   have hQ : NoLab Q x.1 := noLab_of_cnt (by omega)
   have hS : NoLab S x.1 := noLab_of_cnt (by omega)
@@ -181,7 +181,7 @@ theorem step_hnd {R X Y Z P Q S T V : List Letter} {x y : Letter} {a b c : ℕ} 
   have hx := h10 x.1
   have hy := h10 y.1
   rw [hc] at hx hy
-  simp only [if_true] at hx hy
+  simp only [ite_true] at hx hy
   have nx : ∀ {w}, cnt w x.1 = 0 → NoLab w x.1 := noLab_of_cnt
   have ny : ∀ {w}, cnt w y.1 = 0 → NoLab w y.1 := noLab_of_cnt
   have hP : NoLab P x.1 := nx (by omega)
@@ -264,19 +264,19 @@ theorem merge_all {A C : List Letter} {q : Letter} (B : List Letter)
   | cons m B ih =>
     have hq := hG q (by simp)
     have hm := hG m (by simp)
-    simp only [cnt_append, cnt_cons, List.cons_append] at hq hm
-    simp only [if_true] at hq hm
+    simp only [cnt_append, cnt_cons] at hq hm
+    simp only [ite_true] at hq hm
     have hqm : q.1 ≠ m.1 := by
       intro he
-      rw [if_pos he] at hm
+      rw [ite_eq_left he] at hm
       omega
     have hn : NoLab (B ++ C ++ A) q.1 := noLab_of_cnt (by
       simp only [cnt_append]
-      rw [if_neg (fun e : m.1 = q.1 => hqm e.symm)] at hq
+      rw [ite_eq_right (fun e : m.1 = q.1 => hqm e.symm)] at hq
       omega)
     have hn' : NoLab (B ++ C ++ A) m.1 := noLab_of_cnt (by
       simp only [cnt_append]
-      rw [if_neg hqm] at hm
+      rw [ite_eq_right hqm] at hm
       omega)
     have c0 : WEq.{uu} (A ++ q :: (m :: B) ++ C) (q :: m :: (B ++ C ++ A)) :=
       WEq.rot' A (q :: m :: (B ++ C)) (by simp) (by simp)
@@ -296,7 +296,7 @@ theorem merge_all {A C : List Letter} {q : Letter} (B : List Letter)
         have := cnt_pos hl
         rw [he] at this
         omega
-    simp only [cnt_append, cnt_cons, List.cons_append, if_neg (fun e : m.1 = l.1 => h2 e.symm)] at h1 ⊢
+    simp only [cnt_append, cnt_cons, ite_eq_right (fun e : m.1 = l.1 => h2 e.symm)] at h1 ⊢
     omega
 
 /-- An innermost pair around letters that occur once gives a hole. -/
@@ -309,20 +309,20 @@ theorem step_hole {R X Y Z P Q V : List Letter} {x q : Letter} {a b c : ℕ} (hI
       2 * (if x.1 = c then 1 else 0) := by
     intro c
     rw [hR]
-    simp only [cnt_append, cnt_cons, linv, List.cons_append]
+    simp only [cnt_append, cnt_cons, linv]
     omega
   have hx := h10 x.1
   rw [hc] at hx
-  simp only [if_true] at hx
+  simp only [ite_true] at hx
   have hqq := hB q (by simp)
   rw [hc] at hqq
-  simp only [if_true] at hqq
+  simp only [ite_true] at hqq
   have hxq : x.1 ≠ q.1 := by
     intro he
-    rw [if_pos he] at hqq
+    rw [ite_eq_left he] at hqq
     omega
   have hqx : q.1 ≠ x.1 := fun e => hxq e.symm
-  rw [if_neg hqx] at hx
+  rw [ite_eq_right hqx] at hx
   have hPx : NoLab P x.1 := noLab_of_cnt (by omega)
   have hQx : NoLab Q x.1 := noLab_of_cnt (by omega)
   have hVx : NoLab V x.1 := noLab_of_cnt (by omega)
@@ -385,7 +385,7 @@ theorem step_fold {R X Y Z P V : List Letter} {x : Letter} {a b c : ℕ} (hI : I
     omega
   have hx := h10 x.1
   rw [hc] at hx
-  simp only [if_true] at hx
+  simp only [ite_true] at hx
   have hPx : NoLab P x.1 := noLab_of_cnt (by omega)
   have hVx : NoLab V x.1 := noLab_of_cnt (by omega)
   have hsub : ∀ c, cnt (P ++ V) c ≤ cnt R c := fun c => by
@@ -496,12 +496,12 @@ theorem normalize (n : ℕ) : ∀ (R X Y Z : List Letter) (a b c : ℕ), R.lengt
       obtain ⟨t, hI', he⟩ := step_last.{uu} hI rfl hone
       obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := hI'
       exact .inl ⟨a, b, c + 1, _, ⟨X, Y, _, rfl, h1, h2, h3, h4, h5, h6⟩, he.trans (WEq.of_eq (by simp))⟩
-  push_neg at hone
+  push Not at hone
   obtain ⟨l, hl, hl1⟩ := hone
   have hpos := cnt_pos hl
   obtain ⟨P₀, Q₀, hsplit⟩ := List.append_of_mem hl
   have hcR : cnt R l.1 = cnt P₀ l.1 + 1 + cnt Q₀ l.1 := by
-    rw [hsplit, cnt_append, cnt_cons, if_pos rfl]
+    rw [hsplit, cnt_append, cnt_cons, ite_eq_left rfl]
     omega
   have hcases : ∃ P B V x x', R = P ++ x :: B ++ x' :: V ∧ x'.1 = x.1 := by
     by_cases h : 0 < cnt Q₀ l.1

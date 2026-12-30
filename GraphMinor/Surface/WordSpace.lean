@@ -65,7 +65,7 @@ theorem wordMap_of_mem {W : ℕ → List Letter} (h0 : (Dsk W).Nonempty) {a : �
 
 theorem presents_wordMap {W : ℕ → List Letter} (h0 : (Dsk W).Nonempty) : Presents W (wordMap h0) := by
   refine ⟨?_, ?_, fun a ha b hb => ?_⟩
-  · rw [continuousOn_iff_continuous_restrict]
+  · rw [continuousOn_iff_continuous_domRestrict]
     have e : (Dsk W).domRestrict (wordMap h0) = Quotient.mk (wordSetoid W) := by
       funext a
       exact wordMap_of_mem h0 a.2

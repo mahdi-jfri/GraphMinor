@@ -101,17 +101,17 @@ theorem ew_get (a b c : ℕ) {j : ℕ} (hj : j < 4 * a + 2 * b + 3 * c + 2) : (e
   by_cases j1 : j < 4 * a
   · rw [List.getElem?_append_left (by omega), hW_get a 0 j j1]
     simp [j1]
-  rw [List.getElem?_append_right (by omega), h1, if_neg j1, if_neg j1]
+  rw [List.getElem?_append_right (by omega), h1, ite_eq_right j1, ite_eq_right j1]
   by_cases j2 : j < 4 * a + 2 * b
   · rw [List.getElem?_append_left (by omega), cW_get b _ _ (by omega)]
     simp [j2]
-  rw [List.getElem?_append_right (by omega), h2, if_neg j2, if_neg j2]
+  rw [List.getElem?_append_right (by omega), h2, ite_eq_right j2, ite_eq_right j2]
   by_cases j3 : j < 4 * a + 2 * b + 3 * c
   · rw [List.getElem?_append_left (by omega), tW_get c _ _ (by omega)]
-    simp only [j3, if_true]
+    simp only [j3, ite_true]
     have e1 : j - 4 * a - 2 * b = j - (4 * a + 2 * b) := by omega
     rw [e1]
-  rw [List.getElem?_append_right (by omega), h3, if_neg j3, if_neg j3]
+  rw [List.getElem?_append_right (by omega), h3, ite_eq_right j3, ite_eq_right j3]
   have e : j = 4 * a + 2 * b + 3 * c ∨ j = 4 * a + 2 * b + 3 * c + 1 := by omega
   rcases e with rfl | rfl
   · have e1 : 4 * a + 2 * b + 3 * c - 4 * a - 2 * b - 3 * c = 0 := by omega
@@ -147,46 +147,46 @@ theorem lab_two {a b c p q : ℕ} (hp : p < 4 * a + 2 * b + 3 * c + 2) (hq : q <
   · have h3 : q < 4 * a := by
       by_contra hc
       split_ifs at h1 <;> omega
-    simp only [h2, h3, if_true] at h1 ⊢
+    simp only [h2, h3, ite_true] at h1 ⊢
     split_ifs <;> omega
   by_cases h4 : p < 4 * a + 2 * b
   · have h3 : ¬ q < 4 * a := by
       intro hc
-      split_ifs at h1 <;> omega
+      split_ifs at h1; omega
     have h5 : q < 4 * a + 2 * b := by
       by_contra hc
       split_ifs at h1 <;> omega
-    simp only [h2, h3, h4, h5, if_true, if_false] at h1 ⊢
+    simp only [h2, h3, h4, h5, ite_true, ite_false] at h1 ⊢
     split_ifs <;> omega
   by_cases h6 : p < 4 * a + 2 * b + 3 * c
   · have h3 : ¬ q < 4 * a := by
       intro hc
-      split_ifs at h1 <;> omega
+      split_ifs at h1; omega
     have h5 : ¬ q < 4 * a + 2 * b := by
       intro hc
-      split_ifs at h1 <;> omega
+      split_ifs at h1; omega
     have h7 : q < 4 * a + 2 * b + 3 * c := by
       by_contra hc
-      simp only [h2, h3, h4, h5, h6, hc, if_true, if_false] at h1
+      simp only [h2, h3, h4, h5, h6, hc, ite_true, ite_false] at h1
       omega
-    simp only [h2, h3, h4, h5, h6, h7, if_true, if_false] at h1 ⊢
+    simp only [h2, h3, h4, h5, h6, h7, ite_true, ite_false] at h1 ⊢
     obtain ⟨x, rfl⟩ : ∃ x, p = 4 * a + 2 * b + x := ⟨p - (4 * a + 2 * b), by omega⟩
     obtain ⟨y, rfl⟩ : ∃ y, q = 4 * a + 2 * b + y := ⟨q - (4 * a + 2 * b), by omega⟩
     simp only [Nat.add_sub_cancel_left] at h1 ⊢
     split_ifs <;> omega
   · have h3 : ¬ q < 4 * a := by
       intro hc
-      split_ifs at h1 <;> omega
+      split_ifs at h1; omega
     have h5 : ¬ q < 4 * a + 2 * b := by
       intro hc
-      split_ifs at h1 <;> omega
+      split_ifs at h1; omega
     have h7 : ¬ q < 4 * a + 2 * b + 3 * c := by
       intro hc
-      simp only [h2, h3, h4, h5, h6, hc, if_true, if_false] at h1
+      simp only [h2, h3, h4, h5, h6, hc, ite_true, ite_false] at h1
       obtain ⟨y, rfl⟩ : ∃ y, q = 4 * a + 2 * b + y := ⟨q - (4 * a + 2 * b), by omega⟩
       simp only [Nat.add_sub_cancel_left] at h1
       omega
-    simp only [h2, h4, h6, if_false]
+    simp only [h2, h4, h6, ite_false]
     split_ifs <;> omega
 
 theorem twin_lt {a b c p : ℕ} (hp : p < 4 * a + 2 * b + 3 * c + 2) : twin a b c p < 4 * a + 2 * b + 3 * c + 2 := by

@@ -47,10 +47,14 @@ structure TwoSides (ψ : Y → S) (F : Set S) (W₁ W₂ X X' : Set Y) : Prop wh
 
 variable {ψ : Y → S} {F : Set S} {W₁ W₂ X X' : Set Y}
 
-theorem TwoSides.symm (T : TwoSides ψ F W₁ W₂ X X') : TwoSides ψ F W₂ W₁ X' X :=
+theorem TwoSides.symm {S Y : Type u} [TopologicalSpace S] [TopologicalSpace Y]
+    [T2Space S] [T2Space Y] [CompactSpace Y] {ψ : Y → S} {F : Set S} {W₁ W₂ X X' : Set Y}
+    (T : TwoSides ψ F W₁ W₂ X X') : TwoSides ψ F W₂ W₁ X' X :=
   ⟨T.hψ, T.c₂, T.c₁, by rw [union_comm, T.hU], T.hd.symm, T.hX', T.hX, by rw [union_comm, T.hun], T.b', T.b, T.hbd', T.hbd⟩
 
-theorem TwoSides.mem_of_mem (T : TwoSides ψ F W₁ W₂ X X') {y : Y} (hy : y ∈ W₁) (hF : ψ y ∈ F) : y ∈ X := by
+theorem TwoSides.mem_of_mem {S Y : Type u} [TopologicalSpace S] [TopologicalSpace Y]
+    [T2Space S] [T2Space Y] [CompactSpace Y] {ψ : Y → S} {F : Set S} {W₁ W₂ X X' : Set Y}
+    (T : TwoSides ψ F W₁ W₂ X X') {y : Y} (hy : y ∈ W₁) (hF : ψ y ∈ F) : y ∈ X := by
   have h : y ∈ X ∪ X' := by
     rw [T.hun]
     exact hF
@@ -152,6 +156,7 @@ theorem TwoSides.move (T : TwoSides ψ F W₁ W₂ X X') (hO : IsOArc F) (e : W�
 theorem TwoSides.of_disc (hS : IsSurface Y) (T : TwoSides ψ F W₁ W₂ X X') (hO : IsOArc F) (hOX' : IsOArc X') (e : W₁ ≃ₜ ClosedUnitDisc) (φ : Circle ≃ₜ F)
     {Z : Set S} (hFZ : F ⊆ Z) {H : C(Circle × unitInterval, S)} {c₀ : S} (h0 : ∀ x, H (x, 0) = (φ x).1) (h1 : ∀ x, H (x, 1) = c₀) (hHZ : ∀ p, H p ∈ Z)
     {a b c : ℕ} (e₂ : W₂ ≃ₜ SurfaceModel a b c) : ∃ Δ, Δ ⊆ Z ∧ IsClosedDisc Δ ∧ discBd Δ = F := by
+  let _ := hS
   obtain ⟨hD, hbdF, hb⟩ := T.disc hO e
   by_cases h₁ : ψ '' W₁ ⊆ Z
   · exact ⟨_, h₁, hD, hbdF⟩

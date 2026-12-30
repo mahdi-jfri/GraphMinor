@@ -364,7 +364,7 @@ theorem Pasted.isInteriorPoint_ι [CompactSpace S] [T2Space S]
       exact h2.1
     · show k (line z.im) = b (E z)
       rw [hE, h2.2]
-  have hΨp : EqOn Ψ A Rp := fun z hz => if_pos hz.1.1
+  have hΨp : EqOn Ψ A Rp := fun z hz => ite_eq_left hz.1.1
   have hΨn : EqOn Ψ B Rn := fun z hz => by
     show (if 0 ≤ z.re then A z else B z) = B z
     split_ifs with h

@@ -35,7 +35,7 @@ def DrawnOn {S : Type*} [TopologicalSpace S] (H : Hypergraph α' β') (K : Set S
     (∀ v ∈ H.vertexSet, ν v ∈ K) ∧ ∀ e ∈ H.edgeSet, edgeOf e ⊆ K
 
 /-- A map that is an embedding on `K` carries a drawing on `K` to one on the image of `K`. -/
-theorem DrawnOn.map {S T : Type*} [TopologicalSpace S] [TopologicalSpace T] {K : Set S} {j : S → T} (hj : IsEmbedding (K.restrict j))
+theorem DrawnOn.map {S T : Type*} [TopologicalSpace S] [TopologicalSpace T] {K : Set S} {j : S → T} (hj : IsEmbedding (K.domRestrict j))
     (h : DrawnOn H K) : DrawnOn H (j '' K) := by
   obtain ⟨ν, F, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := h
   have hinj : InjOn j K := fun x hx y hy he => by
@@ -99,8 +99,8 @@ theorem exists_disc_in {S : Type} [TopologicalSpace S] {y : S} (hy : IsInteriorP
 theorem exists_nowhere_dense (hH : H.IsGraph) {T : Type} [TopologicalSpace T] [ConnectedSpace T] (hT : IsClosedSurface T) (h : CanBeDrawn T H) :
     ∃ K : Set T, IsCompact K ∧ Dense Kᶜ ∧ DrawnOn H K := by
   classical
-  haveI : T2Space T := hT.isSurface.2.1
-  haveI : CompactSpace T := hT.isSurface.1
+  have : T2Space T := hT.isSurface.2.1
+  have : CompactSpace T := hT.isSurface.1
   obtain ⟨ν, F, h₁, h₂, h₃, h₄, h₅⟩ := h
   let Good : Set T → Prop := fun K => IsClosed K ∧ Dense Kᶜ
   have hunion : ∀ {A B : Set T}, Good A → Good B → Good (A ∪ B) := fun {A B} hA hB => by
@@ -138,7 +138,7 @@ theorem exists_nowhere_dense (hH : H.IsGraph) {T : Type} [TopologicalSpace T] [C
     exact ⟨hfin.isClosed, GM19.dense_compl_finite hT.2.2 hfin⟩
   have hE : Good (⋃ e ∈ H.edgeSet, F e) := by
     have hfin := H.edgeSet_finite
-    have hempty : Good (∅ : Set T) := ⟨isClosed_empty, by simpa using dense_univ⟩
+    have hempty : Good (∅ : Set T) := ⟨isClosed_empty, by simp⟩
     refine Set.Finite.induction_on_subset (motive := fun E _ => Good (⋃ e ∈ E, F e)) _ hfin (by simpa using hempty) ?_
     intro e E he _ _ hG
     rw [biUnion_insert]
@@ -152,8 +152,8 @@ theorem remove_step {Y : Type} [TopologicalSpace Y] [ConnectedSpace Y] (hY : IsS
     {K : Set Y} (hKc : IsCompact K) (hKd : Dense Kᶜ) (hKb : Disjoint K (bd Y)) (hD : DrawnOn H K) :
     ∃ K' : Set (SurfaceModel a b (m + 1)), IsCompact K' ∧ Dense K'ᶜ ∧ Disjoint K' (bd (SurfaceModel a b (m + 1))) ∧ DrawnOn H K' := by
   classical
-  haveI : CompactSpace Y := hY.1
-  haveI : T2Space Y := hY.2.1
+  have : CompactSpace Y := hY.1
+  have : T2Space Y := hY.2.1
   have hbc := isClosed_bd Y
   have hW : IsOpen (Kᶜ ∩ (bd Y)ᶜ) := hKc.isClosed.isOpen_compl.inter hbc.isOpen_compl
   obtain ⟨x, hxb, hxK⟩ := hKd.inter_open_nonempty (bd Y)ᶜ hbc.isOpen_compl (GM19.dense_interior' hY).nonempty
@@ -183,7 +183,7 @@ theorem remove_step {Y : Type} [TopologicalSpace Y] [ConnectedSpace Y] (hY : IsS
   have hEc : IsClosed E := by
     obtain ⟨d⟩ := id hE
     exact (isCompact_iff_compactSpace.mpr (d.surjective.compactSpace d.continuous)).isClosed
-  haveI hconn : ConnectedSpace ↥X := connected_compl hcl hXne (𝓖 := {E}) (finite_singleton _)
+  have hconn : ConnectedSpace ↥X := connected_compl hcl hXne (𝓖 := {E}) (finite_singleton _)
     (by rintro _ rfl; exact hEc)
     (by rintro _ rfl; rw [hdeq]; exact hO.isConnected'.isPreconnected)
     (by rintro _ rfl; rw [hdeq]; exact hnb)
@@ -245,10 +245,10 @@ theorem remove_step {Y : Type} [TopologicalSpace Y] [ConnectedSpace Y] (hY : IsS
   obtain ⟨g'⟩ := (modelCriterion.2 a₁ b₁ c₁ a b (m + 1)).mpr ⟨by omega, h₂, h₃⟩
   let g : ↥X ≃ₜ SurfaceModel a b (m + 1) := e₁.trans g'
   have hKX : K ⊆ X := fun z hz hi => (hEW hi.1).1 hz
-  have hj : IsEmbedding (K.restrict fun y => if h : y ∈ X then g ⟨y, h⟩ else g ⟨z₀.1, z₀.2⟩) := by
-    have : (K.restrict fun y => if h : y ∈ X then g ⟨y, h⟩ else g ⟨z₀.1, z₀.2⟩) = g ∘ inclusion hKX := by
+  have hj : IsEmbedding (K.domRestrict fun y => if h : y ∈ X then g ⟨y, h⟩ else g ⟨z₀.1, z₀.2⟩) := by
+    have : (K.domRestrict fun y => if h : y ∈ X then g ⟨y, h⟩ else g ⟨z₀.1, z₀.2⟩) = g ∘ inclusion hKX := by
       funext z
-      simp [restrict, hKX z.2, inclusion]
+      simp [domRestrict, hKX z.2, inclusion]
     rw [this]
     exact g.isEmbedding.comp (IsEmbedding.inclusion hKX)
   set j : Y → SurfaceModel a b (m + 1) := fun y => if h : y ∈ X then g ⟨y, h⟩ else g ⟨z₀.1, z₀.2⟩ with hjdef
@@ -480,16 +480,16 @@ theorem canBeDrawn_of_keeps {a b c a' b' c' : ℕ} (hn : 2 * a + b + c = 2 * a' 
   obtain ⟨φ, hφ, hinj⟩ := exists_quot_map (a := a) (b := b) (a' := a') (b' := b') hn hk (by omega)
   let φ' : SurfaceModel a b c → SurfaceModel a' b' c' := φ
   have hφ' : Continuous φ' := hφ
-  haveI := (isSurface_model a' b' c').1.2.1
-  haveI : CompactSpace ↥K := isCompact_iff_compactSpace.mp hKc
-  have hi : Injective (K.restrict φ') := by
+  have := (isSurface_model a' b' c').1.2.1
+  have : CompactSpace ↥K := isCompact_iff_compactSpace.mp hKc
+  have hi : Injective (K.domRestrict φ') := by
     rintro ⟨x, hx⟩ ⟨y, hy⟩ he
     obtain ⟨p, rfl⟩ := Quot.exists_rep x
     obtain ⟨q, rfl⟩ := Quot.exists_rep y
     rcases hinj p q he with h | h
     · exact Subtype.ext h
     · exact absurd (hole_mem_bd p h.1) (Set.disjoint_left.mp hKb hx)
-  have hj : IsEmbedding (K.restrict φ') := (hφ'.comp continuous_subtype_val).isClosedEmbedding hi |>.isEmbedding
+  have hj : IsEmbedding (K.domRestrict φ') := (hφ'.comp continuous_subtype_val).isClosedEmbedding hi |>.isEmbedding
   exact (hD.map hj).canBeDrawn
 
 /-- Pasting discs on all the cuffs keeps a drawing. -/
@@ -499,7 +499,7 @@ theorem canBeDrawn_cap {a b c : ℕ} (h : CanBeDrawn (SurfaceModel a b c) H) : C
   | succ c ih =>
     refine ih ?_
     have hS := (isSurface_model a b (c + 1)).1
-    haveI := hS.2.1
+    have := hS.2.1
     obtain ⟨ht, f, hf⟩ := presents_ew a b (c + 1)
     have h1 := ncard_cuffs hf
     obtain ⟨C, hC⟩ := nonempty_of_ncard_ne_zero (s := cuffs (SurfaceModel a b (c + 1))) (by omega)
@@ -521,14 +521,14 @@ theorem drawn_off_bd (hH : H.IsGraph) {a b : ℕ} (h : CanBeDrawn (SurfaceModel 
     ∃ K : Set (SurfaceModel a b m), IsCompact K ∧ Dense Kᶜ ∧ Disjoint K (bd (SurfaceModel a b m)) ∧ DrawnOn H K := by
   induction m with
   | zero =>
-    haveI := (isSurface_model a b 0).2
+    have := (isSurface_model a b 0).2
     obtain ⟨K, h₁, h₂, h₃⟩ := exists_nowhere_dense hH (isClosedSurface_model a b) h
     refine ⟨K, h₁, h₂, ?_, h₃⟩
     rw [GM16.bd_model]
     exact disjoint_empty _
   | succ m ih =>
     obtain ⟨K, h₁, h₂, h₃, h₄⟩ := ih
-    haveI := (isSurface_model a b m).2
+    have := (isSurface_model a b m).2
     exact remove_step (isSurface_model a b m).1 (Homeomorph.refl _) h₁ h₂ h₃ h₄
 
 /-- **A drawing carries over.** If `a ≤ a'` and `b ≤ b'`, a graph drawn in `Σ(a, b, c)` can be drawn in `Σ(a', b', c')`. If `b = 0` we

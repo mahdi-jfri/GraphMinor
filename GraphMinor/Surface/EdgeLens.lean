@@ -138,7 +138,7 @@ theorem injOn_lensMap (hZ : IsClosed Z) (hne : Z.Nonempty) (hs : ∀ s ∈ Ioo (
     rw [lensMap_im, lensMap_im, ← h1] at h2
     have hpos := lensW_pos hZ hne (hs _ hr)
     have h3 := mul_left_cancel₀ hpos.ne' h2
-    rw [div_left_inj' (re_mem_Ioo_sqrt hr).ne'] at h3
+    rw [div_left_inj₀ (re_mem_Ioo_sqrt hr).ne'] at h3
     exact Complex.ext h1 h3
   · rcases eq_one_or_of_re hz hr with rfl | rfl <;> rcases eq_one_or_of_re hz' (h1 ▸ hr) with rfl | rfl <;> first | rfl | (norm_num at h1)
 
@@ -163,7 +163,7 @@ theorem IsClosedDisc.image_injOn {X Y : Type} [TopologicalSpace X] [TopologicalS
     rw [continuousOn_iff_continuous_domRestrict]
     have he : (f '' Δ).domRestrict f' = fun y => (e.symm y).1 := by
       funext y
-      exact dif_pos y.2
+      exact dite_eq_left y.2
     rw [he]
     exact continuous_subtype_val.comp e.symm.continuous
   refine hΔ.image hf hf' fun x hx => ?_
@@ -171,7 +171,7 @@ theorem IsClosedDisc.image_injOn {X Y : Type} [TopologicalSpace X] [TopologicalS
   have h2 : e ⟨x, hx⟩ = ⟨f x, h1⟩ := rfl
   have h3 : e.symm ⟨f x, h1⟩ = ⟨x, hx⟩ := by rw [← h2, e.symm_apply_apply]
   show f' (f x) = x
-  rw [show f' (f x) = (e.symm ⟨f x, h1⟩).1 from dif_pos h1, h3]
+  rw [show f' (f x) = (e.symm ⟨f x, h1⟩).1 from dite_eq_left h1, h3]
 
 theorem lensMap_real {w : ℝ → ℝ} (s : ℝ) : lensMap w s = s := by
   apply Complex.ext
@@ -186,6 +186,7 @@ theorem exists_edge_lens_sides (hT : IsClosedSurface T) {L : Set T} {u v : T} (h
       D = A ∪ B ∪ L ∧ IsPreconnected A ∧ IsPreconnected B ∧ A.Nonempty ∧ B.Nonempty ∧ Disjoint A L ∧ Disjoint B L ∧ L ⊆ closure A ∧ L ⊆ closure B ∧
       (∃ p : Path u v, range p ⊆ D ∧ ∀ t : 𝕀, 0 < t → t < 1 → p t ∈ A) ∧ (∃ p : Path u v, range p ⊆ D ∧ ∀ t : 𝕀, 0 < t → t < 1 → p t ∈ B) ∧
       Disjoint A B ∧ IsPathConnected (A \ discBd D) ∧ IsPathConnected (B \ discBd D) := by
+  let _ := huv
   classical
   have hcpt : CompactSpace T := hT.1
   have ht2 : T2Space T := hT.2.1

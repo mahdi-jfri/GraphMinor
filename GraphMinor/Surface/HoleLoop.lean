@@ -145,10 +145,13 @@ variable {Y : Type uu} [TopologicalSpace Y] [T2Space Y] {a b c : ℕ} {f : ℕ �
 noncomputable def holeP (a b c : ℕ) (f : ℕ × ℂ → Y) (i : ℕ) (u : ℝ) : Y :=
   pmap f (per (4 * a + 2 * b + 3 * c + 2) ((4 * a + 2 * b + 3 * i + 1 : ℕ) + u))
 
-theorem holeC_eq (a b c : ℕ) (f : ℕ × ℂ → Y) (i : ℕ) : holeC a b c f i = holeP a b c f i '' Icc 0 1 := rfl
+theorem holeC_eq {Y : Type uu} [TopologicalSpace Y] [T2Space Y]
+    (a b c : ℕ) (f : ℕ × ℂ → Y) (i : ℕ) : holeC a b c f i = holeP a b c f i '' Icc 0 1 :=
+  rfl
 
 /-- The free side of a hole goes once around a cuff. -/
-theorem hole_loop (hf : Presents (sW (ew a b c)) f) {i : ℕ} (hi : i < c) :
+theorem hole_loop {Y : Type uu} [TopologicalSpace Y] [T2Space Y] {a b c : ℕ} {f : ℕ × ℂ → Y}
+    (hf : Presents (sW (ew a b c)) f) {i : ℕ} (hi : i < c) :
     ContinuousOn (holeP a b c f i) (Icc 0 1) ∧ InjOn (holeP a b c f i) (Ico 0 1) ∧ holeP a b c f i 0 = holeP a b c f i 1 := by
   classical
   have hn : 0 < 4 * a + 2 * b + 3 * c + 2 := by omega
@@ -214,8 +217,10 @@ theorem hole_loop (hf : Presents (sW (ew a b c)) f) {i : ℕ} (hi : i < c) :
     rw [e1, e2]
     exact h2
 
-theorem sideVal_hole (hf : Presents (sW (ew a b c)) f) {i : ℕ} (hi : i < c) :
+theorem sideVal_hole {Y : Type uu} [TopologicalSpace Y] [T2Space Y] {a b c : ℕ} {f : ℕ × ℂ → Y}
+    (hf : Presents (sW (ew a b c)) f) {i : ℕ} (hi : i < c) :
     SideVal (sW (rW a b c (List.range' 0 c))) f (rL a b i).1 (holeP a b c f i) := by
+  let _ := hf
   rw [← ew_eq_rW]
   refine ⟨0, 4 * a + 2 * b + 3 * i + 1, ?_, fun u _ => ?_⟩
   · rw [sW_zero, ew_get a b c (by omega), lab_t (δ := 1) hi (by norm_num), sgn_t (δ := 1) hi (by norm_num)]
@@ -287,9 +292,9 @@ theorem exists_two_holes {Y : Type uu} [TopologicalSpace Y] [T2Space Y] {a b c :
       rcases hl with rfl | rfl | rfl <;> simp only [tL] at he <;> omega)
   obtain ⟨g, h6, h7⟩ := ht2.sideVal h4
   refine ⟨i, hi', j, hj', hij, φ, φ', g, h6, ?_, ?_⟩
-  · obtain ⟨i₁, p, h8, h9⟩ := h7 _ (by simp only [rL, tL, mem_setOf_eq]; omega) _ (h5 _ (by simp [rL, tL]) _ hs)
+  · obtain ⟨i₁, p, h8, h9⟩ := h7 _ (by simp only [rL, tL, mem_ofPred_eq]; omega) _ (h5 _ (by simp [rL, tL]) _ hs)
     exact ⟨i₁, p, h8, fun u hu => (h9 u hu).trans (hφ u hu).symm⟩
-  · obtain ⟨i₁, p, h8, h9⟩ := h7 _ (by simp [rL, tL]) _ (h5 _ (by simp only [rL, tL, mem_setOf_eq]; omega) _ hs')
+  · obtain ⟨i₁, p, h8, h9⟩ := h7 _ (by simp [rL, tL]) _ (h5 _ (by simp only [rL, tL, mem_ofPred_eq]; omega) _ hs')
     exact ⟨i₁, p, h8, fun u hu => (h9 u hu).trans (hφ' u hu).symm⟩
 
 end GraphMinor.Surface

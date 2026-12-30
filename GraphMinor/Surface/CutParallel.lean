@@ -474,7 +474,7 @@ theorem exists_tau [T2Space Y] [CompactSpace Y] (hS : IsSurface S) (hψ : IsCutt
       obtain ⟨u, hu, h2⟩ := hsurj w.1 w.2
       exact ⟨⟨u, hu⟩, Subtype.ext h2⟩
     have fc : Continuous f := (fm.orderIsoOfSurjective f fs).continuous
-    exact continuousOn_iff_continuous_restrict.mpr (continuous_subtype_val.comp fc)
+    exact continuousOn_iff_continuous_domRestrict.mpr (continuous_subtype_val.comp fc)
   have m0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   have m1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   refine ⟨τ, hcont, hmono, t2 0 m0 hE0, t2 1 m1 hE1, fun u hu => ⟨t1 u hu, t2 u hu, fun h => ?_⟩⟩

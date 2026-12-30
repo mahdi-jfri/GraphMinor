@@ -61,6 +61,7 @@ theorem not_image_ball_subset_arc [T2Space S] {γ : 𝕀 → S} (hγ : IsArcMap 
 theorem exists_off_arcs [T2Space S] (hman : ∀ x : S, IsManifoldPoint x) {U : Set S} {h : S → ℂ} {g : ℂ → S} {R : ℝ}
     (c : BallChart R U h g) (L : List (𝕀 → S)) (hL : ∀ γ ∈ L, IsArcMap γ) :
     ∀ W : Set ℂ, IsOpen W → W ⊆ ball 0 R → W.Nonempty → ∃ w ∈ W, ∀ γ ∈ L, g w ∉ range γ := by
+  let _ := hman
   induction L with
   | nil =>
     rintro W - - ⟨w, hw⟩
@@ -91,7 +92,7 @@ theorem exists_tame_curve' [CompactSpace S] [T2Space S] (hman : ∀ x : S, IsMan
     (isOpen_lt continuous_norm continuous_const)
   have hΩ₀b : Ω₀ ⊆ ball 0 3 := fun z hz => mem_ball_zero_iff.mpr hz.2
   have hne : Ω₀.Nonempty := ⟨((5 / 2 : ℝ) : ℂ), by
-    simp only [Ω₀, mem_setOf_eq, Complex.norm_real, Real.norm_eq_abs]
+    simp only [Ω₀, mem_ofPred_eq, Complex.norm_real, Real.norm_eq_abs]
     rw [abs_of_pos (by norm_num)]
     norm_num⟩
   obtain ⟨w, hwΩ, hw⟩ := exists_off_arcs hman c G hG Ω₀ hΩ₀ hΩ₀b hne
@@ -143,7 +144,7 @@ theorem IsGraph.exists_list [T2Space S] {V : Set S} {E : Set (Set S)} (h : IsGra
   · rw [not_nonempty_iff_eq_empty] at hE
     exact ⟨[], by simp, by simp [hE]⟩
   obtain ⟨e0, he0⟩ := hE
-  haveI : Nonempty (𝕀 → S) := ⟨(key e0 he0).choose⟩
+  have : Nonempty (𝕀 → S) := ⟨(key e0 he0).choose⟩
   choose! A hA hr using key
   refine ⟨h.fine.toFinset.toList.map A, ?_, ?_⟩
   · intro γ hγ
@@ -202,7 +203,7 @@ theorem exists_two_meets [T2Space S] (hman : ∀ x : S, IsManifoldPoint x) {G B 
     (hB : IsClosedDisc B) {x y : S} (hx : x ∈ G) (hy : y ∈ G) (hxB : x ∈ discInt B) (hyB : y ∉ B) :
     ∃ a b, a ∈ G ∩ discBd B ∧ b ∈ G ∩ discBd B ∧ a ≠ b := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hP := hB.isOArc_discBd
   obtain ⟨c, hcP, hc⟩ : ∃ c ∈ discBd B, ∀ z ∈ G ∩ discBd B, z = c := by
     by_cases h3 : (G ∩ discBd B).Nonempty
@@ -269,7 +270,7 @@ theorem exists_skeleton_aux (hT : IsClosedSurface S) [ConnectedSpace S] {Pairs :
     · by_cases h1 : x ∈ discBd B
       · exact hin x ((hB B hb).2.1 h1)
       · exact ⟨B, hb, hxB, h1⟩
-  push_neg at hall
+  push Not at hall
   obtain ⟨i, hiR, hnd⟩ := hall
   obtain ⟨x, hxi, hxG⟩ := Set.not_disjoint_iff.mp hnd
   have hi : i ∈ I := hRI hiR
@@ -292,14 +293,14 @@ theorem exists_skeleton_aux (hT : IsClosedSurface S) [ConnectedSpace S] {Pairs :
   have hG' : TwoConn (G ∪ P) := hG.union hPO.twoConn (x := a) (y := b) ⟨ha.1, hDb ▸ ha.2⟩ ⟨hb.1, hDb ▸ hb.2⟩ hab
   have hlt : (R \ {i}).ncard < n := by
     rw [← hn]
-    exact ncard_diff_singleton_lt_of_mem hiR (hI.subset hRI)
+    exact ncard_sdiff_singleton_lt_of_mem hiR (hI.subset hRI)
   obtain ⟨V', E', G', 𝓑', h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := ih _ hlt V1 E1 (G ∪ P) (insert D 𝓑) (R \ {i})
     hg1 (hno1 hno) (by rw [hgr1, hgr, union_right_comm]) hG' (hGc.union hPO.isCompact.isClosed) (.inl hu) (.inl hw)
     (h𝓑.insert _) (by
       rintro B (rfl | hb')
       · refine ⟨hD, hDb ▸ subset_union_right, fun p hpp hin => hp i hi p hpp ⟨hDU hin.1, hDU hin.2⟩⟩
       · exact ⟨(hB B hb').1, (hB B hb').2.1.trans subset_union_left, (hB B hb').2.2⟩)
-    (diff_subset.trans hRI) (fun j hj => by
+    (sdiff_subset.trans hRI) (fun j hj => by
       by_cases hji : j = i
       · exact ⟨D, .inl rfl, hji ▸ hsubD⟩
       · have hjR : j ∉ R := fun h' => hj.2 ⟨h', hji⟩

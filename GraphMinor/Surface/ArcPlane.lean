@@ -80,7 +80,7 @@ theorem exists_sqrt_of_ends {d : 𝕀 → ℂ} (hd : Continuous d) (h0 : d 0 = 0
       · simp [r, h0]
       · simp [r, h1]
     · push Not at h
-      simp only [r, if_neg (not_or.mpr h)]
+      simp only [r, ite_eq_right (not_or.mpr h)]
       rw [← exp_nat_mul, Nat.cast_ofNat, mul_div_cancel₀ _ (two_ne_zero)]
       have h5 : d (τ (ν t)) = exp (g (ν t)) := hfg (ν t) (mem_univ _)
       rw [← h5, (hτν t h.1 h.2).1]
@@ -104,7 +104,7 @@ theorem exists_sqrt_of_ends {d : 𝕀 → ℂ} (hd : Continuous d) (h0 : d 0 = 0
     have hopen : IsOpen {s : 𝕀 | s ≠ 0 ∧ s ≠ 1} := isOpen_ne.inter isOpen_ne
     have hev : r =ᶠ[𝓝 t] fun s => exp (g (ν s) / 2) := by
       filter_upwards [hopen.mem_nhds h] with s hs
-      simp only [r, if_neg (not_or.mpr hs)]
+      simp only [r, ite_eq_right (not_or.mpr hs)]
     refine ContinuousAt.congr ?_ hev.symm
     have := (hτν t h.1 h.2).2
     exact (Complex.continuous_exp.continuousAt).comp (((hgc.continuousAt (x := ν t)).comp this).div_const _)
@@ -155,7 +155,7 @@ theorem exists_side_path {p q z₀ : ℂ} (hp : ‖p‖ = 1) (hq : ‖q‖ = 1) 
       have ht1 : t.1 < 1 := lt_of_le_of_ne t.2.2 fun h => h1 (Subtype.ext h)
       have hpos : 0 < t.1 * (1 - t.1) := mul_pos ht0 (by linarith)
       rw [norm_mul, norm_mul, hp, norm_exp_ofReal_mul_I, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-      simp only [mul_one, one_mul]
+      simp only [mul_one]
       linarith
     · intro t he
       have hpos : 0 ≤ t.1 * (1 - t.1) := mul_nonneg t.2.1 (by linarith [t.2.2])
@@ -208,7 +208,7 @@ theorem exists_closing_arc {a : 𝕀 → ℂ} (ha : IsArcMap a) :
   have hnc : Continuous n := (ha.1.sub continuous_const).div_const _
   have hninj : Function.Injective n := fun s t h => by
     have h1 : a s - c = a t - c := by
-      have := div_left_inj' he0 |>.mp h
+      have := div_left_inj₀ he0 |>.mp h
       exact this
     exact ha.2 (sub_left_inj.mp h1)
   have hn0 : n 0 = -1 := by

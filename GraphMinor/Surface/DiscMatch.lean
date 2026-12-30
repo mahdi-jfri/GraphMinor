@@ -35,9 +35,9 @@ variable {S : Type*} [TopologicalSpace S] [T2Space S]
 private theorem exists_inverse_on {K : Set ℂ} (hK : IsCompact K) {c : ℂ → S} (hc : ContinuousOn c K) (hi : InjOn c K) :
     ∃ c' : S → ℂ, ContinuousOn c' (c '' K) ∧ MapsTo c' (c '' K) K ∧ LeftInvOn c' c K ∧ RightInvOn c' c (c '' K) := by
   classical
-  haveI : CompactSpace K := isCompact_iff_compactSpace.mp hK
-  let f : K → S := K.restrict c
-  have hf : Continuous f := continuousOn_iff_continuous_restrict.mp hc
+  have : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  let f : K → S := K.domRestrict c
+  have hf : Continuous f := continuousOn_iff_continuous_domRestrict.mp hc
   have hfi : Function.Injective f := fun a b he => Subtype.ext (hi a.2 b.2 he)
   have hem := hf.isClosedEmbedding hfi
   let e : K ≃ₜ range f := hem.isEmbedding.toHomeomorph
@@ -52,7 +52,7 @@ private theorem exists_inverse_on {K : Set ℂ} (hK : IsCompact K) {c : ℂ → 
   have hval : ∀ z (hz : z ∈ K), c' (c z) = z := fun z hz => by
     have hx : c z ∈ range f := ⟨⟨z, hz⟩, rfl⟩
     show (if hx : c z ∈ range f then (e.symm ⟨c z, hx⟩).1 else 0) = z
-    rw [dif_pos hx]
+    rw [dite_eq_left hx]
     have : (⟨c z, hx⟩ : range f) = e ⟨z, hz⟩ := rfl
     rw [this, e.symm_apply_apply]
   refine ⟨c', ?_, ?_, fun z hz => hval z hz, ?_⟩
@@ -60,7 +60,7 @@ private theorem exists_inverse_on {K : Set ℂ} (hK : IsCompact K) {c : ℂ → 
     have : (range f).domRestrict c' = fun x : range f => (e.symm x).1 := by
       funext x
       show (if hx : x.1 ∈ range f then (e.symm ⟨x.1, hx⟩).1 else 0) = _
-      rw [dif_pos x.2]
+      rw [dite_eq_left x.2]
     rw [this]
     exact continuous_subtype_val.comp e.symm.continuous
   · rintro _ ⟨z, hz, rfl⟩

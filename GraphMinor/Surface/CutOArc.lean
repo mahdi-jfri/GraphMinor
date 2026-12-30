@@ -23,7 +23,8 @@ variable {Y S : Type uu} [TopologicalSpace Y] [T2Space Y] [TopologicalSpace S] {
   {a₁ b₁ c₁ a₂ b₂ c₂ : ℕ}
 
 /-- Two paths that continue each other around a loop form a one to one loop. -/
-theorem conc_inj {ξ η : ℝ → Y} {a : ℝ → S} (hξ : ∀ t ∈ Icc (0 : ℝ) 1, ψ (ξ t) = a t) (hη : ∀ t ∈ Icc (0 : ℝ) 1, ψ (η t) = a t)
+theorem conc_inj {Y S : Type uu} [TopologicalSpace Y] [T2Space Y] [TopologicalSpace S] {ψ : Y → S}
+    {ξ η : ℝ → Y} {a : ℝ → S} (hξ : ∀ t ∈ Icc (0 : ℝ) 1, ψ (ξ t) = a t) (hη : ∀ t ∈ Icc (0 : ℝ) 1, ψ (η t) = a t)
     (c7 : InjOn a (Ico 0 1)) (c8 : ∀ t ∈ Icc (0 : ℝ) 1, ξ t ≠ η t) (e1 : ξ 1 = η 0) (e2 : η 1 = ξ 0) : InjOn (conc2 ξ η) (Ico 0 1) := by
   have m0 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   have m1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
@@ -151,7 +152,7 @@ theorem loop_comps_aux [T2Space S] (hS : IsSurface Y) (hψ : IsCutting ψ F) {X 
     omega
   have hl₁ : ∀ l ∈ wLoop₁ a₁ b₁ c₁ i L₁, l.1 < frL a₁ b₁ c₁ + 1 := by
     intro l hl
-    simp only [wLoop₁, hB, holB, List.cons_append, List.nil_append, List.mem_cons, tL, rL, linv, frL] at hl
+    simp only [wLoop₁, hB, holB, List.cons_append, List.nil_append, List.mem_cons, tL, rL, linv] at hl
     rcases hl with rfl | rfl | rfl | hl
     · simp only [frL]; omega
     · simp only [frL]; omega
@@ -173,7 +174,7 @@ theorem loop_comps_aux [T2Space S] (hS : IsSurface Y) (hψ : IsCutting ψ F) {X 
       exact noLab_iff_cnt.mpr c1')
   have hcq : cnt ([((tL a₂ b₂ j).1 + M, true)] ++ ((rL a₂ b₂ j).1 + M, true) ::
         (((tL a₂ b₂ j).1 + M, false) :: shW M (rW a₂ b₂ c₂ L₂))) ((rL a₂ b₂ j).1 + M) = 1 := by
-    simp only [List.cons_append, List.nil_append, cnt_cons, tL, rL, Prod.fst, c5]
+    simp only [List.cons_append, List.nil_append, cnt_cons, tL, rL, c5]
     split_ifs <;> omega
   obtain ⟨p7, -⟩ := two_gl L₀ hψ.1 hψ.2.1 hd hU (p₁ := 1) (u := wLoop₁ a₁ b₁ c₁ i L₁) (p := (rL a₁ b₁ i).1) (σ := σ) rfl
     (by simp only [wLoop₁]; ct) hcq (by

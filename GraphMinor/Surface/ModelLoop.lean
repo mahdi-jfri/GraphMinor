@@ -116,13 +116,13 @@ noncomputable def angL (n : ℕ) (y : ℝ) : ℝ :=
   if y ≤ 2 * n then angT (axS y)
   else angT (axS (2 * n)) + (y - 2 * n) / 2 * (2 * Real.pi + angT (axS 0) - angT (axS (2 * n)))
 
-theorem angL_le {n : ℕ} {y : ℝ} (h : y ≤ 2 * n) : angL n y = angT (axS y) := if_pos h
+theorem angL_le {n : ℕ} {y : ℝ} (h : y ≤ 2 * n) : angL n y = angT (axS y) := ite_eq_left h
 
 theorem angL_ge {n : ℕ} {y : ℝ} (h : 2 * (n : ℝ) ≤ y) :
     angL n y = angT (axS (2 * n)) + (y - 2 * n) / 2 * (2 * Real.pi + angT (axS 0) - angT (axS (2 * n))) := by
   rcases eq_or_lt_of_le h with rfl | h
   · simp [angL]
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
 
 theorem continuous_angL (n : ℕ) : Continuous (angL n) := by
   refine Continuous.if_le (continuous_angT.comp continuous_axS) ?_ continuous_id continuous_const fun y hy => ?_
@@ -190,7 +190,7 @@ theorem exists_cis'_angle (a : ℝ) {z : ℂ} (hz : ‖z‖ = 1) : ∃ x ∈ Icc
     rw [add_mul, div_mul_cancel₀ _ (by positivity)] at this
     linarith
   refine ⟨θ + k * (2 * Real.pi), ⟨by linarith, by linarith⟩, ?_⟩
-  simp only [cis', ← Complex.ofReal_cos]
+  simp only [cis']
   push_cast
   rw [add_mul, Complex.exp_add]
   have : Complex.exp ((k : ℂ) * (2 * (Real.pi : ℂ)) * Complex.I) = 1 := by

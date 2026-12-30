@@ -88,13 +88,13 @@ theorem exists_joined_collar_coordinates
       c '' closedBall 0 3 = E ∧ c '' sphere 0 3 = discBd E := by
   classical
   let c : ℂ → S := fun z => if ‖z‖ ≤ 2 then c₁ z else c₂ (collarOuterStep z)
-  have hcinner : ∀ z, ‖z‖ ≤ 2 → c z = c₁ z := fun z hz => if_pos hz
+  have hcinner : ∀ z, ‖z‖ ≤ 2 → c z = c₁ z := fun z hz => ite_eq_left hz
   have hcouter : ∀ z, 2 ≤ ‖z‖ → c z = c₂ (collarOuterStep z) := by
     intro z hz
     rcases eq_or_lt_of_le hz with heq | hlt
     · rw [hcinner z heq.ge]
       exact hcompat z heq.symm
-    · exact if_neg (not_le.mpr hlt)
+    · exact ite_eq_right (not_le.mpr hlt)
   have hJ : ∀ z, 2 ≤ ‖z‖ → ‖z‖ ≤ 3 → collarOuterStep z ∈ closedBall 0 2 := by
     intro z hlo hhi
     rw [mem_closedBall_zero_iff, collarOuterStep_norm hlo]

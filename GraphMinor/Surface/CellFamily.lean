@@ -26,7 +26,8 @@ local notation "𝕀" => unitInterval
 
 variable {X : Type u} [TopologicalSpace X] [T2Space X] {V : Set X} {E : Set (Set X)}
 
-theorem continuousOn_slots {W : ℕ → List Letter} {f : ℕ × ℂ → X}
+theorem continuousOn_slots {X : Type u} [TopologicalSpace X] [T2Space X]
+    {W : ℕ → List Letter} {f : ℕ × ℂ → X}
     (h : ∀ i, W i ≠ [] → ContinuousOn (fun z => f (i, z)) (closedBall 0 1)) : ContinuousOn f (Dsk W) := by
   rw [continuousOn_prod_of_discrete_left]
   intro s
@@ -417,7 +418,7 @@ theorem exists_family_edges [Nonempty X] (hman : ∀ x : X, IsManifoldPoint x) {
       have hi := (hget' _ _ _ h1).1
       have hm' : (k, e) ∈ W i := List.mem_of_getElem? h1
       have := cnt_pos hm'
-      simp only [Finset.coe_filter, mem_setOf_eq]
+      simp only [Finset.coe_filter, mem_ofPred_eq]
       exact ⟨by simpa using hi, this⟩
     · rw [encard_coe_eq_coe_finsetCard]
       exact_mod_cast hTc k

@@ -173,7 +173,7 @@ theorem exists_side_of_ax {n : ℕ} {y : ℝ} (hy : y ∈ Icc (0 : ℝ) (2 * n +
   by_cases h2 : 2 * (n : ℝ) ≤ y
   · exact .inr h2
   have h' : hgt n (axS y) = 0 := h.resolve_right h2
-  push_neg at h2
+  push Not at h2
   left
   set j := ⌊y⌋₊ with hj
   have h3 : (j : ℝ) ≤ y := Nat.floor_le hy.1

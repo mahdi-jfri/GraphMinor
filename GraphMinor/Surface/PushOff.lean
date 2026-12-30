@@ -49,11 +49,13 @@ theorem tent_right {β l t y : ℝ} (h1 : β < l) (h2 : l < t) (h3 : l ≤ y) (h
   rw [tent, min_eq_right (h7.trans h8), max_eq_right h9]
 
 theorem tent_low {β l t y : ℝ} (h1 : β < l) (h2 : l < t) (h3 : y ≤ β) : tent β l t y = 0 := by
+  let _ := h2
   have h5 : 0 < l - β := by linarith
   have h9 : (y - β) / (l - β) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) h5.le
   rw [tent, max_eq_left ((min_le_left _ _).trans h9)]
 
 theorem tent_high {β l t y : ℝ} (h1 : β < l) (h2 : l < t) (h3 : t ≤ y) : tent β l t y = 0 := by
+  let _ := h1
   have h5 : 0 < t - l := by linarith
   have h9 : (t - y) / (t - l) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) h5.le
   rw [tent, max_eq_left ((min_le_right _ _).trans h9)]
@@ -253,7 +255,7 @@ theorem exists_homeomorph_of_collar (hman : ∀ x : T, IsManifoldPoint x) {E : S
       · exact .inr hx
     rw [← huniv]
     refine ContinuousOn.union_of_isClosed ?_ ?_ hEc hIo.isClosed_compl
-    · refine ContinuousOn.congr (f := fun x => c (Θ (c' x))) ?_ fun x hx => if_pos hx
+    · refine ContinuousOn.congr (f := fun x => c (Θ (c' x))) ?_ fun x hx => ite_eq_left hx
       exact hcc.comp (Θ.continuous.comp_continuousOn hcc') fun x hx => hmap hΘ (hcm' hx)
     · refine continuousOn_id.congr fun x hx => ?_
       by_cases hxE : x ∈ E
@@ -265,8 +267,8 @@ theorem exists_homeomorph_of_collar (hman : ∀ x : T, IsManifoldPoint x) {E : S
         have hz2 : z ∈ closedBall (0 : ℂ) 2 := sphere_subset_closedBall hz
         have hn : ‖z‖ = 2 := mem_sphere_zero_iff_norm.mp hz
         show (if c z ∈ E then c (Θ (c' (c z))) else c z) = c z
-        rw [if_pos (hcm hz2), hl hz2, hΘ z (by linarith)]
-      · exact if_neg hxE
+        rw [ite_eq_left (hcm hz2), hl hz2, hΘ z (by linarith)]
+      · exact ite_eq_right hxE
   have hinv : ∀ {Θ₁ Θ₂ : ℂ ≃ₜ ℂ}, (∀ z, Θ₂ (Θ₁ z) = z) → (∀ z, 3 / 2 ≤ ‖z‖ → Θ₁ z = z) → ∀ x,
       (if (if x ∈ E then c (Θ₁ (c' x)) else x) ∈ E then
         c (Θ₂ (c' (if x ∈ E then c (Θ₁ (c' x)) else x))) else
@@ -274,17 +276,17 @@ theorem exists_homeomorph_of_collar (hman : ∀ x : T, IsManifoldPoint x) {E : S
     intro Θ₁ Θ₂ h12 h1 x
     by_cases hx : x ∈ E
     · have h2 := hmap h1 (hcm' hx)
-      simp only [if_pos hx, if_pos (hcm h2), hl h2, h12]
+      simp only [ite_eq_left hx, ite_eq_left (hcm h2), hl h2, h12]
       exact hr hx
-    · simp only [if_neg hx]
+    · simp only [ite_eq_right hx]
   refine ⟨{ toFun := fun x => if x ∈ E then c (Θ (c' x)) else x
             invFun := fun x => if x ∈ E then c (Θ.symm (c' x)) else x
             left_inv := fun x => hinv (fun z => Θ.symm_apply_apply z) hΘ x
             right_inv := fun x => hinv (fun z => Θ.apply_symm_apply z) hsym x
             continuous_toFun := key hΘ
-            continuous_invFun := key hsym }, fun z hz => ?_, fun x hx => if_neg hx⟩
+            continuous_invFun := key hsym }, fun z hz => ?_, fun x hx => ite_eq_right hx⟩
   show (if c z ∈ E then c (Θ (c' (c z))) else c z) = c (Θ z)
-  rw [if_pos (hcm hz), hl hz]
+  rw [ite_eq_left (hcm hz), hl hz]
 
 end extend
 
@@ -392,7 +394,8 @@ section side
 variable {T : Type u} [TopologicalSpace T] [CompactSpace T] [T2Space T]
 
 /-- Disc `D` and an arc of its boundary as the lower half: coordinates around `D` where `D` is the unit disc. -/
-theorem exists_chart_two_arcs (hman : ∀ x : T, IsManifoldPoint x) {D : Set T} {u v : 𝕀 → T}
+theorem exists_chart_two_arcs {T : Type u} [TopologicalSpace T] [CompactSpace T] [T2Space T]
+    (hman : ∀ x : T, IsManifoldPoint x) {D : Set T} {u v : 𝕀 → T}
     (hD : IsClosedDisc D) (hint : ∀ x ∈ discBd D, IsInteriorPoint x) (huv : IsTwoArcs u v)
     (hbd : range u ∪ range v = discBd D) :
     ∃ (E : Set T) (c : ℂ → T) (c' : T → ℂ), IsClosedDisc E ∧ ContinuousOn c (closedBall 0 2) ∧
@@ -473,6 +476,7 @@ theorem push_side (hman : ∀ x : T, IsManifoldPoint x) {D Y C : Set T} {u v : �
     (hbd : range u ∪ range v = discBd D) (hY : IsClosed Y) (hYD : Y ∩ D ⊆ range u) (h0 : u 0 ∈ Y)
     (h1 : u 1 ∈ Y) (hC : IsClosed C) (hCu : C ∩ range u ⊆ {u 0, u 1}) :
     ∃ h : T ≃ₜ T, (∀ y ∈ Y, h y = y) ∧ h '' C ∩ D ⊆ {u 0, u 1} := by
+  let _ := h1
   classical
   obtain ⟨E, c, c', hE, q1, q2, q3, q4, q5, q6, q7, q8, cl, ch⟩ :=
     exists_chart_two_arcs hman hD hint huv hbd
@@ -601,7 +605,7 @@ theorem push_side (hman : ∀ x : T, IsManifoldPoint x) {D Y C : Set T} {u v : �
     intro z hz
     refine hfix z ?_
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨a1, a2, a3⟩ := hcon
     have a4 := capH_sq a1.le
     have a5 := hele z.re
@@ -629,7 +633,7 @@ theorem push_side (hman : ∀ x : T, IsManifoldPoint x) {D Y C : Set T} {u v : �
       have hfixz : Θ z = z := by
         refine hfix z ?_
         by_contra hcon
-        push_neg at hcon
+        push Not at hcon
         obtain ⟨a1, a2, a3⟩ := hcon
         rcases le_or_gt z.im (capH z.re) with a4 | a4
         · have a5 : z.re ^ 2 + z.im ^ 2 ≤ 1 := by
@@ -908,7 +912,7 @@ theorem exists_capAll_aux (n : ℕ) : ∀ (S : Type u) [TopologicalSpace S] (l :
     have hb : ∀ x : S, x ∉ bd S := fun x hx => by
       have := hcov hx
       rw [List.length_eq_zero_iff.mp hl] at this
-      simpa using this
+      simp at this
     refine ⟨S, _, id, ∅, ⟨hS.1, hS.2.1, fun x => ?_⟩, IsClosedEmbedding.id, isClosed_empty, by simp,
       by simp [Set.eq_empty_iff_forall_notMem.mpr hb], id, ∅, by simp, by simp, by simp, by simp⟩
     by_contra hcon
@@ -928,7 +932,7 @@ theorem exists_capAll_aux (n : ℕ) : ∀ (S : Type u) [TopologicalSpace S] (l :
     have hFC : F ⊆ C := (hl1 F (.head _)).1.subset_connectedComponentIn hx (hl1 F (.head _)).2
     obtain ⟨S', _, ι, Δ, hS', hι, hΔ, hcov', hmeet, -, hbdS⟩ := paste_disc.{u} S C hS hC
     have hιi := hι.injective
-    haveI : T2Space S' := hS'.2.1
+    have : T2Space S' := hS'.2.1
     obtain ⟨T, _, j, K, hT, hj, hK, hu, hi, hconn, 𝓓, h𝓓f, h𝓓u, h𝓓d, h𝓓j⟩ := ih S' (l'.map fun F' => ι '' (F' \ C)) (by simpa using hl') hS'
       (by
         intro G hG
@@ -940,7 +944,7 @@ theorem exists_capAll_aux (n : ℕ) : ∀ (S : Type u) [TopologicalSpace S] (l :
             have h3 : F' ⊆ C := by
               have h4 := h1.subset_connectedComponentIn hy h2
               rwa [← connectedComponentIn_eq hyC] at h4
-            rw [diff_eq_empty.mpr h3, image_empty]
+            rw [sdiff_eq_empty.mpr h3, image_empty]
             exact isPreconnected_empty
           · have h3 : F' \ C = F' := by
               ext z
@@ -948,7 +952,7 @@ theorem exists_capAll_aux (n : ℕ) : ∀ (S : Type u) [TopologicalSpace S] (l :
             rw [h3]
             exact h1.image _ hι.continuous.continuousOn
         · rw [hbdS]
-          exact image_mono (diff_subset_diff_left h2))
+          exact image_mono (sdiff_subset_sdiff_left h2))
       (by
         rw [hbdS]
         rintro _ ⟨y, ⟨hy, hyC⟩, rfl⟩
@@ -1103,8 +1107,8 @@ theorem push_off : PushOffStatement := by
   obtain ⟨T, _, j, K, hT, hj, hK, hu, hi, -⟩ := exists_capAll S hS
   obtain ⟨hTc, hTt, hTi⟩ := id hT
   obtain ⟨φ⟩ := id hF
-  haveI : Nonempty S := ⟨(φ 1).1⟩
-  haveI := Fintype.ofFinite ι
+  have : Nonempty S := ⟨(φ 1).1⟩
+  have := Fintype.ofFinite ι
   have hji := hj.injective
   obtain ⟨j', hjc, hjl⟩ := exists_inv_of_compactOn isCompact_univ hj.continuous.continuousOn hji.injOn
   have hdisc : ∀ {E : Set S}, IsClosedDisc E → IsClosedDisc (j '' E) ∧ discBd (j '' E) = j '' discBd E :=

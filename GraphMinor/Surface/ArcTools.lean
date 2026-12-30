@@ -26,7 +26,8 @@ noncomputable def extI (a : 𝕀 → X) (t : ℝ) : X := a (projIcc 0 1 zero_le_
 theorem continuous_extI {a : 𝕀 → X} (ha : Continuous a) : Continuous (extI a) :=
   ha.comp continuous_projIcc
 
-theorem extI_coe (a : 𝕀 → X) (t : 𝕀) : extI a t = a t := by
+theorem extI_coe {X : Type u} [TopologicalSpace X]
+    (a : 𝕀 → X) (t : 𝕀) : extI a t = a t := by
   unfold extI
   rw [projIcc_val]
 
@@ -52,12 +53,18 @@ theorem isArcMap_pieceA {a : 𝕀 → X} (ha : IsArcMap a) {s r : ℝ} (hs : 0 �
   have h2 : (u : ℝ) * (r - s) = v * (r - s) := by simpa using h1
   exact Subtype.ext (mul_right_cancel₀ (sub_pos.mpr hsr).ne' h2)
 
-theorem pieceA_zero (a : 𝕀 → X) (s r : ℝ) : pieceA a s r 0 = extI a s := by simp [pieceA]
+theorem pieceA_zero {X : Type u} [TopologicalSpace X]
+    (a : 𝕀 → X) (s r : ℝ) : pieceA a s r 0 = extI a s := by
+  simp [pieceA]
 
-theorem pieceA_one (a : 𝕀 → X) (s r : ℝ) : pieceA a s r 1 = extI a r := by simp [pieceA]
+theorem pieceA_one {X : Type u} [TopologicalSpace X]
+    (a : 𝕀 → X) (s r : ℝ) : pieceA a s r 1 = extI a r := by
+  simp [pieceA]
 
-theorem range_pieceA (a : 𝕀 → X) {s r : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hr : r ≤ 1) :
+theorem range_pieceA {X : Type u} [TopologicalSpace X]
+    (a : 𝕀 → X) {s r : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hr : r ≤ 1) :
     range (pieceA a s r) = extI a '' Icc s r := by
+  let _ := hs
   ext x
   constructor
   · rintro ⟨u, rfl⟩
@@ -141,7 +148,7 @@ theorem IsLineWithEnds.union [T2Space X] {L₁ L₂ : Set X} {u x v : X} (h₁ :
   have hle : ∀ t : 𝕀, (t : ℝ) ≤ 1 / 2 → 2 * (t : ℝ) ∈ Icc (0 : ℝ) 1 := fun t h =>
     ⟨by linarith [t.2.1], by linarith⟩
   have hge : ∀ t : 𝕀, ¬ (t : ℝ) ≤ 1 / 2 → 2 * (t : ℝ) - 1 ∈ Icc (0 : ℝ) 1 := fun t h => by
-    push_neg at h
+    push Not at h
     exact ⟨by linarith, by linarith [t.2.2]⟩
   let e : 𝕀 → X := fun t => c t
   have hval : ∀ {y : X}, y ∈ range a → y ∈ range b → y = a 1 := fun {y} h1 h2 => by
@@ -152,28 +159,28 @@ theorem IsLineWithEnds.union [T2Space X] {L₁ L₂ : Set X} {u x v : X} (h₁ :
     intro s t he
     simp only [e, c] at he
     by_cases h1 : (s : ℝ) ≤ 1 / 2 <;> by_cases h2 : (t : ℝ) ≤ 1 / 2
-    · rw [if_pos h1, if_pos h2, extI_of_mem a (hle s h1), extI_of_mem a (hle t h2)] at he
+    · rw [ite_eq_left h1, ite_eq_left h2, extI_of_mem a (hle s h1), extI_of_mem a (hle t h2)] at he
       have := congrArg Subtype.val (ha.2 he)
       exact Subtype.ext (by simpa using this)
-    · rw [if_pos h1, if_neg h2, extI_of_mem a (hle s h1), extI_of_mem b (hge t h2)] at he
+    · rw [ite_eq_left h1, ite_eq_right h2, extI_of_mem a (hle s h1), extI_of_mem b (hge t h2)] at he
       have e5 := hval ⟨_, rfl⟩ ⟨_, he.symm⟩
       have e6 := ha.2 e5
       have e7 := hb.2 (he.symm.trans (e5.trans (e1.trans e2.symm)))
       have e8 := congrArg Subtype.val e6
       have e9 := congrArg Subtype.val e7
       simp at e8 e9
-      push_neg at h2
+      push Not at h2
       linarith
-    · rw [if_neg h1, if_pos h2, extI_of_mem b (hge s h1), extI_of_mem a (hle t h2)] at he
+    · rw [ite_eq_right h1, ite_eq_left h2, extI_of_mem b (hge s h1), extI_of_mem a (hle t h2)] at he
       have e5 := hval ⟨_, rfl⟩ ⟨_, he⟩
       have e6 := ha.2 e5
       have e7 := hb.2 (he.trans (e5.trans (e1.trans e2.symm)))
       have e8 := congrArg Subtype.val e6
       have e9 := congrArg Subtype.val e7
       simp at e8 e9
-      push_neg at h1
+      push Not at h1
       linarith
-    · rw [if_neg h1, if_neg h2, extI_of_mem b (hge s h1), extI_of_mem b (hge t h2)] at he
+    · rw [ite_eq_right h1, ite_eq_right h2, extI_of_mem b (hge s h1), extI_of_mem b (hge t h2)] at he
       have := congrArg Subtype.val (hb.2 he)
       exact Subtype.ext (by simpa using this)
   have he : IsArcMap e := ⟨hc.comp continuous_subtype_val, hinj⟩
@@ -183,22 +190,22 @@ theorem IsLineWithEnds.union [T2Space X] {L₁ L₂ : Set X} {u x v : X} (h₁ :
     · rintro ⟨t, rfl⟩
       simp only [e, c]
       by_cases h1 : (t : ℝ) ≤ 1 / 2
-      · rw [if_pos h1, extI_of_mem a (hle t h1)]
+      · rw [ite_eq_left h1, extI_of_mem a (hle t h1)]
         exact .inl ⟨_, rfl⟩
-      · rw [if_neg h1, extI_of_mem b (hge t h1)]
+      · rw [ite_eq_right h1, extI_of_mem b (hge t h1)]
         exact .inr ⟨_, rfl⟩
     · rintro (⟨t, rfl⟩ | ⟨t, rfl⟩)
       · have hm : (t : ℝ) / 2 ∈ Icc (0 : ℝ) 1 := ⟨by linarith [t.2.1], by linarith [t.2.2]⟩
         refine ⟨⟨_, hm⟩, ?_⟩
         have h1 : (t : ℝ) / 2 ≤ 1 / 2 := by linarith [t.2.2]
-        simp only [e, c, if_pos h1]
+        simp only [e, c, ite_eq_left h1]
         rw [show 2 * ((t : ℝ) / 2) = t by ring]
         exact extI_coe a t
       · by_cases ht : (t : ℝ) = 0
         · have ht' : t = 0 := Subtype.ext ht
           refine ⟨⟨1 / 2, by norm_num, by norm_num⟩, ?_⟩
           simp only [e, c]
-          rw [if_pos le_rfl, ht']
+          rw [ite_eq_left le_rfl, ht']
           norm_num
           exact (extI_coe a 1).trans (e1.trans e2.symm)
         · have hm : ((t : ℝ) + 1) / 2 ∈ Icc (0 : ℝ) 1 := ⟨by linarith [t.2.1], by linarith [t.2.2]⟩
@@ -206,18 +213,18 @@ theorem IsLineWithEnds.union [T2Space X] {L₁ L₂ : Set X} {u x v : X} (h₁ :
           have h1 : ¬ ((t : ℝ) + 1) / 2 ≤ 1 / 2 := by
             have := lt_of_le_of_ne t.2.1 (Ne.symm ht)
             linarith
-          simp only [e, c, if_neg h1]
+          simp only [e, c, ite_eq_right h1]
           rw [show 2 * (((t : ℝ) + 1) / 2) - 1 = t by ring]
           exact extI_coe b t
   have hl := he.isLineWithEnds
   rw [hr] at hl
   have h0 : e 0 = a 0 := by
     simp only [e, c]
-    rw [if_pos (by norm_num)]
+    rw [ite_eq_left (by norm_num)]
     simpa using extI_coe a 0
   have h1 : e 1 = b 1 := by
     simp only [e, c]
-    rw [if_neg (by norm_num)]
+    rw [ite_eq_right (by norm_num)]
     norm_num
     exact extI_coe b 1
   rwa [h0, h1] at hl

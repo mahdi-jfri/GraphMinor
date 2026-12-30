@@ -23,7 +23,8 @@ local notation "𝕀" => unitInterval
 variable {X : Type u} [TopologicalSpace X] [T2Space X]
 
 /-- Adding a line with two distinct ends in a set keeps it connected after removing a point. -/
-theorem TwoConn.add_line {G L : Set X} (hG : TwoConn G) {s t : X} (hl : IsLineWithEnds L s t) (hs : s ∈ G) (ht : t ∈ G)
+theorem TwoConn.add_line {X : Type u} [TopologicalSpace X] [T2Space X]
+    {G L : Set X} (hG : TwoConn G) {s t : X} (hl : IsLineWithEnds L s t) (hs : s ∈ G) (ht : t ∈ G)
     (hne : s ≠ t) : TwoConn (G ∪ L) := by
   classical
   intro p
@@ -68,7 +69,9 @@ section pull
 variable {S T : Type u} [TopologicalSpace S] [TopologicalSpace T] [T2Space S] [T2Space T] {j : S → T}
 
 /-- A point of the surface on an edge of a dissection of the closed surface lies on a pulled edge or vertex. -/
-theorem mem_pull_gr (hj : IsClosedEmbedding j) {K : Set T} (hK : IsClosed K) (hu : range j ∪ K = univ)
+theorem mem_pull_gr {S T : Type u} [TopologicalSpace S] [TopologicalSpace T]
+    [T2Space S] [T2Space T] {j : S → T}
+    (hj : IsClosedEmbedding j) {K : Set T} (hK : IsClosed K) (hu : range j ∪ K = univ)
     (hi : range j ∩ K = j '' bd S) {V : Set T} {E 𝓕 : Set (Set T)} (hd : IsDissection V E 𝓕)
     (hb : j '' bd S ⊆ ⋃₀ {e ∈ E | e ⊆ range j}) {x : S} (hx : j x ∈ gr V E) :
     x ∈ gr (j ⁻¹' V) ((fun e => j ⁻¹' e) '' {e ∈ E | e ⊆ range j}) := by
@@ -110,8 +113,8 @@ theorem exists_dissection_with (hS : IsSurface S) [ConnectedSpace S] {V₀ : Set
   classical
   obtain ⟨hcpt, ht2, hman⟩ := id hS
   obtain ⟨T, _, j, K, hT, hj, hK, hu, hi, hconn⟩ := exists_capAll S hS
-  haveI := hconn inferInstance
-  haveI : T2Space T := hT.2.1
+  have := hconn inferInstance
+  have : T2Space T := hT.2.1
   have hgT := hg.map hj.isEmbedding
   have hsU : ⋃₀ ((fun e => j '' e) '' E₀) = j '' ⋃₀ E₀ := by
     rw [sUnion_image, sUnion_eq_biUnion, image_iUnion₂]

@@ -34,6 +34,8 @@ theorem exists_sqrt_half {z : ℂ} (hz : ‖z‖ ≤ 1) : ∃ w ∈ halfD 1, w ^
   · exact ⟨-w, ⟨by simpa using hn, by simpa using h⟩, by rw [neg_sq, hw]⟩
 
 theorem up_sq {n p : ℕ} (hn : 0 < n) (x : ℝ) : (cis' (Real.pi * x / n)) ^ 2 = per n x := by
+  let _ := p
+  let _ := hn
   simp only [cis', per]
   rw [← Complex.exp_nat_mul]
   congr 1
@@ -294,6 +296,6 @@ theorem presents_relab {T : Type u} [TopologicalSpace T] {r : ℕ → ℕ} {W : 
 /-- Renaming labels, without merging two labels that occur in the family. -/
 theorem peq_relab {r : ℕ → ℕ} {W : ℕ → List Letter}
     (hr : ∀ i j, ∀ l ∈ W i, ∀ l' ∈ W j, r l.1 = r l'.1 → l.1 = l'.1) : PEq.{u} W (relab r W) :=
-  fun T _ _ => exists_congr (presents_relab hr)
+  fun _ _ _ => exists_congr (presents_relab hr)
 
 end GraphMinor.Surface

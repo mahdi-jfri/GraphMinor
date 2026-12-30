@@ -452,7 +452,7 @@ theorem exists_tame_curve [CompactSpace S] [T2Space S] (hman : ∀ x : S, IsMani
       g '' closedBall 0 2 ⊆ E ∧ E ⊆ U ∧ Disjoint P (g '' closedBall 0 2) := by
   classical
   have hsc := secondCountable_of_manifold hman
-  letI : MetricSpace S := TopologicalSpace.metrizableSpaceMetric S
+  let : MetricSpace S := TopologicalSpace.metrizableSpaceMetric S
   have hpi := Real.pi_pos
   have hpi3 : 3 < Real.pi := Real.pi_gt_three
   -- the angle

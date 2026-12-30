@@ -92,7 +92,8 @@ theorem Prim.const {φ : X → X → K} {Φ Φ' C : Set X} {g g' : X → K} (h :
 
 variable [T2Space X]
 
-theorem ncard_val_preimage (V A : Set X) : ({v : V | v.1 ∈ A}).ncard = (A ∩ V).ncard := by
+theorem ncard_val_preimage {X : Type} [TopologicalSpace X] [T2Space X]
+    (V A : Set X) : ({v : V | v.1 ∈ A}).ncard = (A ∩ V).ncard := by
   have h1 : Subtype.val '' {v : V | v.1 ∈ A} = A ∩ V := by
     ext x
     constructor
@@ -202,18 +203,24 @@ theorem zero3 (a b c : K) : (a + b) + (b + c) + (a + c) = 0 := by
   revert a b c
   decide
 
-theorem exists_face (h : IsTriang V E 𝓕) (y : X) : ∃ Φ ∈ 𝓕, y ∈ Φ := by
+theorem exists_face {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
+    (h : IsTriang V E 𝓕) (y : X) : ∃ Φ ∈ 𝓕, y ∈ Φ := by
   have : y ∈ ⋃₀ 𝓕 := h.dis.cover ▸ mem_univ y
   exact this
 
-theorem isPreconnected_edge (h : IsTriang V E 𝓕) {e : Set X} (he : e ∈ E) : IsPreconnected e := by
+theorem isPreconnected_edge {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
+    (h : IsTriang V E 𝓕) {e : Set X} (he : e ∈ E) : IsPreconnected e := by
   obtain ⟨u, v, -, hl, -⟩ := h.dis.graph.edge e he
   obtain ⟨a, ha, hr, -, -⟩ := hl.exists_arc
   rw [← hr]
   exact isPreconnected_range ha.1
 
 /-- The three edges of a face. -/
-theorem exists_three_edges (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ 𝓕) {a b c : X} (ha : a ∈ Φ ∩ V) (hb : b ∈ Φ ∩ V)
+theorem exists_three_edges {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
+    (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ 𝓕) {a b c : X} (ha : a ∈ Φ ∩ V) (hb : b ∈ Φ ∩ V)
     (hc : c ∈ Φ ∩ V) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ∃ e₁ ∈ E, ∃ e₂ ∈ E, ∃ e₃ ∈ E, e₁ ⊆ Φ ∧ e₂ ⊆ Φ ∧ e₃ ⊆ Φ ∧ e₁ ∩ V = {a, b} ∧ e₂ ∩ V = {b, c} ∧ e₃ ∩ V = {a, c} ∧
       e₁ ≠ e₂ ∧ e₁ ≠ e₃ ∧ e₂ ≠ e₃ := by
@@ -239,7 +246,9 @@ theorem exists_three_edges (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ �
     · exact hac h4
 
 /-- Three names for the vertices of a face. -/
-theorem exists_verts (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ 𝓕) :
+theorem exists_verts {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
+    (h : IsTriang V E 𝓕) {Φ : Set X} (hΦ : Φ ∈ 𝓕) :
     ∃ a b c, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ Φ ∩ V = {a, b, c} := by
   obtain ⟨a, b, c, h1, h2, h3, h4⟩ := ncard_eq_three.mp (h.three Φ hΦ)
   exact ⟨a, b, c, h1, h2, h3, h4⟩
@@ -297,7 +306,9 @@ theorem exists_rep (h : IsTriang V E 𝓕) (hT : IsClosedSurface X) [ConnectedSp
   exact zero3 _ _ _
 
 /-- The ends of an edge in the complex. -/
-theorem cx_ends (h : IsTriang V E 𝓕) (hT : IsClosedSurface X) [ConnectedSpace X] (e : E) {a b : X} (ha : a ∈ V) (hb : b ∈ V)
+theorem cx_ends {X : Type} [TopologicalSpace X] [T2Space X]
+    {V : Set X} {E 𝓕 : Set (Set X)} [Fintype V] [Fintype E] [Fintype 𝓕]
+    (h : IsTriang V E 𝓕) (hT : IsClosedSurface X) [ConnectedSpace X] (e : E) {a b : X} (ha : a ∈ V) (hb : b ∈ V)
     (hi : e.1 ∩ V = {a, b}) : (h.cx hT).ends e = {⟨a, ha⟩, ⟨b, hb⟩} := by
   ext v
   change v.1 ∈ e.1 ↔ _

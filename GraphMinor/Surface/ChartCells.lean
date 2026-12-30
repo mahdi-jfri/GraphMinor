@@ -60,6 +60,7 @@ theorem IsLineWithEnds.subset_closure_diff [T2Space X] {L : Set X} {u v : X} (h 
 variable {V : Set X} {E : Set (Set X)}
 
 theorem IsGraph.diff_edge (hg : IsGraph V E) {e : Set X} {u v : X} (hi : e ∩ V = {u, v}) : e \ {u, v} = e \ V := by
+  let _ := hg
   ext x
   constructor
   · rintro ⟨h1, h2⟩
@@ -117,7 +118,8 @@ theorem inter_partG_subset (hg : IsGraph V E) (hB : IsClosedDisc B) (hbd : discB
   · exact hg.disj e he.1 f (hM hf).1 (fun h => heM (h ▸ hf)) ⟨hz, hzf⟩
 
 /-- A set that stays connected when a point is removed has no separation at a point. -/
-theorem TwoConn.no_cut {G : Set X} (hG : TwoConn G) {A C : Set X} (hA : IsClosed A) (hC : IsClosed C)
+theorem TwoConn.no_cut {X : Type u} [TopologicalSpace X] [T2Space X]
+    {G : Set X} (hG : TwoConn G) {A C : Set X} (hA : IsClosed A) (hC : IsClosed C)
     (hu : G ⊆ A ∪ C) (hAG : A ⊆ G) (hCG : C ⊆ G) {p : X} (hi : A ∩ C ⊆ {p}) {x y : X} (hx : x ∈ A) (hxp : x ≠ p)
     (hy : y ∈ C) (hyp : y ≠ p) : False := by
   obtain ⟨z, hz, hz'⟩ := isPreconnected_closed_iff.mp (hG p) A C hA hC (fun w hw => hu hw.1)
@@ -192,7 +194,8 @@ theorem EarPath.facts (hWE : W ⊆ E) (hg : IsGraph V E) (hp : p ∈ H) (hW : �
       · rintro rfl
         exact ⟨.inl h6.left_mem, hp⟩
 
-theorem EarPath.reach {A : Set (Set X)} {w : X} (h : EarPath p W H V A w) {x : X} (hxV : x ∈ V) (hxA : x ∈ ⋃₀ A)
+theorem EarPath.reach {X : Type u} [TopologicalSpace X] {V : Set X} [T2Space X] {p : X} {W : Set (Set X)} {H : Set X}
+    {A : Set (Set X)} {w : X} (h : EarPath p W H V A w) {x : X} (hxV : x ∈ V) (hxA : x ∈ ⋃₀ A)
     (hxp : x ≠ p) : ∃ A', EarPath p W H V A' x := by
   induction h with
   | @one e w he hi hl hne hn =>
@@ -238,15 +241,15 @@ theorem exists_ear (hman : ∀ x : X, IsManifoldPoint x) (hg : IsGraph V E) (hG 
   -- an edge that touches what we have
   have hstart : ∃ e ∈ W0, (e ∩ H).Nonempty := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨e0, he0⟩ : W0.Nonempty := by
       obtain ⟨e, he, he'⟩ := not_subset.mp hne
       exact ⟨e, he, he'⟩
     obtain ⟨u, v, -, hl, -⟩ := hg.edge e0 (hWE he0)
     obtain ⟨c', hc', hcc⟩ := hB.isOArc_discBd.exists_ne c
     refine hG.no_cut (A := ⋃₀ W0) (C := H ∪ ⋃₀ (E \ W0)) (p := c) (hclosedE _ hWE)
-      (hHcl.union (hclosedE _ diff_subset)) ?_ (sUnion_subset_sUnion hWE)
-      (union_subset hsubH (sUnion_subset_sUnion diff_subset)) ?_ (x := u) ⟨e0, he0, hl.left_mem⟩ ?_
+      (hHcl.union (hclosedE _ sdiff_subset)) ?_ (sUnion_subset_sUnion hWE)
+      (union_subset hsubH (sUnion_subset_sUnion sdiff_subset)) ?_ (x := u) ⟨e0, he0, hl.left_mem⟩ ?_
       (y := c') (.inl (.inl hc')) hcc
     · rintro z ⟨f, hf, hz⟩
       by_cases hfW : f ∈ W0
@@ -325,7 +328,7 @@ theorem exists_ear (hman : ∀ x : X, IsManifoldPoint x) (hg : IsGraph V E) (hG 
       · rintro (rfl | rfl)
         · exact ⟨.inl h6.left_mem, hpH⟩
         · exact ⟨.inr hl.right_mem, hyH⟩
-  push_neg at hear
+  push Not at hear
   exfalso
   have hstep : ∀ x f o A, EarPath p W0 H V A x → f ∈ W0 → f ∩ V = {x, o} → IsLineWithEnds f x o → o ≠ x →
       o = p ∨ ∃ A', EarPath p W0 H V A' o := by
@@ -343,8 +346,8 @@ theorem exists_ear (hman : ∀ x : X, IsManifoldPoint x) (hg : IsGraph V E) (hG 
   have hWRE : WR ⊆ E := fun f hf => hWE hf.1
   obtain ⟨c', hc', hcc⟩ := hB.isOArc_discBd.exists_ne p
   refine hG.no_cut (A := ⋃₀ WR) (C := H ∪ ⋃₀ (E \ WR)) (p := p) (hclosedE _ hWRE)
-    (hHcl.union (hclosedE _ diff_subset)) ?_ (sUnion_subset_sUnion hWRE)
-    (union_subset hsubH (sUnion_subset_sUnion diff_subset)) ?_ (x := w)
+    (hHcl.union (hclosedE _ sdiff_subset)) ?_ (sUnion_subset_sUnion hWRE)
+    (union_subset hsubH (sUnion_subset_sUnion sdiff_subset)) ?_ (x := w)
     ⟨e0, ⟨he0, w, hl0.right_mem, _, hp0⟩, hl0.right_mem⟩ hwp (y := c') (.inl (.inl hc')) hcc
   · rintro z ⟨f, hf, hz⟩
     by_cases hfW : f ∈ WR
@@ -431,11 +434,11 @@ theorem IsCells.split (hman : ∀ x : X, IsManifoldPoint x) {B H : Set X} {𝓒 
   have hA1 : A₁ ⊆ discBd Φ := by
     have : A₁ ∈ componentsIn (discBd Φ \ {p, q}) := hc ▸ mem_insert _ _
     obtain ⟨y, hy, rfl⟩ := this
-    exact (connectedComponentIn_subset _ _).trans diff_subset
+    exact (connectedComponentIn_subset _ _).trans sdiff_subset
   have hA2 : A₂ ⊆ discBd Φ := by
     have : A₂ ∈ componentsIn (discBd Φ \ {p, q}) := hc ▸ mem_insert_of_mem _ rfl
     obtain ⟨y, hy, rfl⟩ := this
-    exact (connectedComponentIn_subset _ _).trans diff_subset
+    exact (connectedComponentIn_subset _ _).trans sdiff_subset
   have h1Φ : Δ₁ ⊆ Φ := hun ▸ subset_union_left
   have h2Φ : Δ₂ ⊆ Φ := hun ▸ subset_union_right
   have hi1 : discInt Δ₁ ⊆ discInt Φ := discInt_mono hman hd1 h1Φ
@@ -445,7 +448,7 @@ theorem IsCells.split (hman : ∀ x : X, IsManifoldPoint x) {B H : Set X} {𝓒 
   have hHΦ : discBd Φ ⊆ H := h.bd Φ hΦ
   have hIH : Disjoint (discInt Φ) H := h.int Φ hΦ
   have holdne : ∀ Ψ ∈ 𝓒 \ {Φ}, Φ ≠ Ψ := fun Ψ hΨ he => hΨ.2 he.symm
-  refine ⟨insert Δ₁ (insert Δ₂ (𝓒 \ {Φ})), ⟨((h.fin.diff).insert _).insert _, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+  refine ⟨insert Δ₁ (insert Δ₂ (𝓒 \ {Φ})), ⟨((h.fin.sdiff).insert _).insert _, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
   · rintro Ψ (rfl | rfl | hΨ)
     · exact hd1
     · exact hd2
@@ -542,7 +545,7 @@ theorem exists_cells_aux (hman : ∀ x : X, IsManifoldPoint x) (hg : IsGraph V E
   rw [hpart] at hc'
   refine ih _ ?_ (M ∪ W) 𝓒' (union_subset hM fun e he => (hW he).1) rfl hc'
   rw [← hn]
-  refine ncard_lt_ncard ?_ (hfin.subset diff_subset)
+  refine ncard_lt_ncard ?_ (hfin.subset sdiff_subset)
   obtain ⟨e, he⟩ := hWne
   refine ⟨fun f hf => ⟨hf.1, fun h3 => hf.2 (.inl h3)⟩, fun hc2 => ?_⟩
   have := hc2 (hW he)

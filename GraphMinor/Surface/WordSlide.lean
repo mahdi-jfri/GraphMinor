@@ -120,7 +120,7 @@ theorem slide_hnd {u v : Letter} (huv : u.1 ≠ v.1) {A B : List Letter} (hA : N
   have c7 : WEq.{uu} (B ++ A ++ [linv u, v, u, linv v]) (B ++ A ++ hndB u v) := by
     refine (WEq.flip _ (flipAt u.1)).trans (WEq.of_eq ?_)
     rw [List.map_append, List.map_append, map_flipAt_of_noLab hB, map_flipAt_of_noLab hA]
-    simp [flipL_linv, flipL_self, hndB, flipL, flipAt, linv, hvu]
+    simp [hndB, flipL, flipAt, linv, hvu]
   exact c0.trans (c1.trans (c2.trans (c3.trans (c4.trans (c5.trans (c6.trans c7))))))
 
 /-- `w` has no label of `H`. -/
@@ -291,12 +291,12 @@ theorem pair_cases {R : List Letter} (hR : Good R) :
     subst hee
     have hcnt : cnt R c' = cnt P c' + 2 + cnt B c' + cnt Z c' := by
       rw [hE]
-      simp only [cnt_append, cnt_cons, if_true]
+      simp only [cnt_append, cnt_cons, ite_true]
       omega
     have h2 := hR c'
     by_cases hall : ∀ l ∈ B, cnt R l.1 = 1
     · exact .inr (.inr ⟨P, B, Z, (c', e), by simpa [linv] using hE, hall⟩)
-    push_neg at hall
+    push Not at hall
     obtain ⟨l, hl, hl1⟩ := hall
     obtain ⟨B₁, B₂, rfl⟩ := List.append_of_mem hl
     have hlc : c' ≠ l.1 := by
@@ -306,7 +306,7 @@ theorem pair_cases {R : List Letter} (hR : Good R) :
       omega
     have hc : cnt R l.1 = cnt P l.1 + cnt B₁ l.1 + 1 + cnt B₂ l.1 + cnt Z l.1 := by
       rw [hE]
-      simp only [cnt_append, cnt_cons, if_neg hlc, if_true]
+      simp only [cnt_append, cnt_cons, ite_eq_right hlc, ite_true]
       omega
     have hge : 1 ≤ cnt R l.1 := cnt_pos (w := R) (l := l) (by rw [hE]; simp)
     have hsum : 0 < cnt P l.1 + cnt B₁ l.1 + cnt B₂ l.1 + cnt Z l.1 := by omega

@@ -27,14 +27,15 @@ def LiftPair (ψ : S' → S) (Z : Set S) (u v : S) (X Y : Set S') : Prop :=
   ∃ x0 x1 y0 y1, IsLineWithEnds X x0 x1 ∧ IsLineWithEnds Y y0 y1 ∧ Disjoint X Y ∧ X ∪ Y = ψ ⁻¹' Z ∧ BijOn ψ X Z ∧
     BijOn ψ Y Z ∧ ψ x0 = u ∧ ψ y0 = u ∧ ψ x1 = v ∧ ψ y1 = v
 
-theorem LiftPair.symm {Z : Set S} {u v : S} {X Y : Set S'} (h : LiftPair ψ Z u v X Y) : LiftPair ψ Z u v Y X := by
+theorem LiftPair.symm {S S' : Type u} [TopologicalSpace S] [TopologicalSpace S'] [T2Space S'] {ψ : S' → S}
+    {Z : Set S} {u v : S} {X Y : Set S'} (h : LiftPair ψ Z u v X Y) : LiftPair ψ Z u v Y X := by
   obtain ⟨x0, x1, y0, y1, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := h
   exact ⟨y0, y1, x0, x1, h2, h1, h3.symm, by rw [union_comm, h4], h6, h5, h8, h7, h10, h9⟩
 
 theorem eq_or_of_encard_le_two {α : Type*} {T : Set α} (hT : T.encard ≤ 2) {a b c : α} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T)
     (hab : a ≠ b) : c = a ∨ c = b := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have h1 : ({a, b, c} : Set α) ⊆ T := by
     rintro x (rfl | rfl | rfl) <;> assumption
   have h2 : ({a, b, c} : Set α).encard = 3 := Set.encard_eq_three.mpr ⟨a, b, c, hab, hcon.1.symm, hcon.2.symm, rfl⟩
@@ -42,7 +43,8 @@ theorem eq_or_of_encard_le_two {α : Type*} {T : Set α} (hT : T.encard ≤ 2) {
   rw [h2] at h3
   exact absurd (h3.trans hT) (by norm_num)
 
-theorem LiftPair.join_aux {Z₁ Z₂ : Set S} {u c v : S} {X₁ Y₁ X₂ Y₂ : Set S'} {x0 x1 y0 y1 y₂ y₂'  : S'}
+theorem LiftPair.join_aux {S S' : Type u} [TopologicalSpace S] [TopologicalSpace S'] [T2Space S'] {ψ : S' → S}
+    {Z₁ Z₂ : Set S} {u c v : S} {X₁ Y₁ X₂ Y₂ : Set S'} {x0 x1 y0 y1 y₂ y₂'  : S'}
     (h1 : IsLineWithEnds X₁ x0 x1) (h2 : IsLineWithEnds Y₁ y0 y1) (h3 : Disjoint X₁ Y₁) (h4 : X₁ ∪ Y₁ = ψ ⁻¹' Z₁)
     (h5 : BijOn ψ X₁ Z₁) (h6 : BijOn ψ Y₁ Z₁) (h7 : ψ x0 = u) (h8 : ψ y0 = u) (h9 : ψ x1 = c) (h10 : ψ y1 = c)
     (h1' : IsLineWithEnds X₂ x1 y₂) (h2' : IsLineWithEnds Y₂ y1 y₂') (h3' : Disjoint X₂ Y₂) (h4' : X₂ ∪ Y₂ = ψ ⁻¹' Z₂)
@@ -164,7 +166,8 @@ theorem IsOArc.lines {X : Type*} [TopologicalSpace X] [T2Space X] {F : Set X} (h
   have := h1.arc_right.isLineWithEnds
   rwa [h1.zero, h1.one] at this
 
-theorem LiftPair.close_aux {Z₁ Z₂ : Set S} {u c : S} {X₁ Y₁ X₂ Y₂ : Set S'} {x0 x1 y0 y1 p q : S'}
+theorem LiftPair.close_aux {S S' : Type u} [TopologicalSpace S] [TopologicalSpace S'] [T2Space S'] {ψ : S' → S}
+    {Z₁ Z₂ : Set S} {u c : S} {X₁ Y₁ X₂ Y₂ : Set S'} {x0 x1 y0 y1 p q : S'}
     (h1 : IsLineWithEnds X₁ x0 x1) (h2 : IsLineWithEnds Y₁ y0 y1) (h3 : Disjoint X₁ Y₁) (h4 : X₁ ∪ Y₁ = ψ ⁻¹' Z₁)
     (h5 : BijOn ψ X₁ Z₁) (h6 : BijOn ψ Y₁ Z₁) (h7 : ψ x0 = u) (h8 : ψ y0 = u) (h9 : ψ x1 = c) (h10 : ψ y1 = c)
     (h1' : IsLineWithEnds X₂ x1 p) (h2' : IsLineWithEnds Y₂ y1 q) (h3' : Disjoint X₂ Y₂) (h4' : X₂ ∪ Y₂ = ψ ⁻¹' Z₂)
@@ -376,7 +379,8 @@ theorem LiftPair.close {Z₁ Z₂ : Set S} {u c : S} {X₁ Y₁ X₂ Y₂ : Set 
     exact LiftPair.close_aux h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h2' h1' h3'.symm (by rw [union_comm, h4']) h6' h5' hi huc hpq'
 
 /-- Two continuous lifts of a path, that differ at each point and fill the preimage of its image. -/
-theorem liftPair_of_maps {a : ℝ → S} {r r' : ℝ → S'} (hr : ContinuousOn r (Icc 0 1)) (hr' : ContinuousOn r' (Icc 0 1))
+theorem liftPair_of_maps {S S' : Type u} [TopologicalSpace S] [TopologicalSpace S'] [T2Space S'] {ψ : S' → S}
+    {a : ℝ → S} {r r' : ℝ → S'} (hr : ContinuousOn r (Icc 0 1)) (hr' : ContinuousOn r' (Icc 0 1))
     (hψ : ∀ t ∈ Icc (0 : ℝ) 1, ψ (r t) = a t) (hψ' : ∀ t ∈ Icc (0 : ℝ) 1, ψ (r' t) = a t) (ha : InjOn a (Icc 0 1))
     (hne : ∀ t ∈ Icc (0 : ℝ) 1, r t ≠ r' t) (hfill : ∀ z, ψ z ∈ a '' Icc 0 1 → z ∈ r '' Icc 0 1 ∪ r' '' Icc 0 1) :
     LiftPair ψ (a '' Icc 0 1) (a 0) (a 1) (r '' Icc 0 1) (r' '' Icc 0 1) := by
@@ -386,7 +390,7 @@ theorem liftPair_of_maps {a : ℝ → S} {r r' : ℝ → S'} (hr : ContinuousOn 
       IsLineWithEnds (q '' Icc 0 1) (q 0) (q 1) := by
     intro q hq hψq
     have harc : IsArcMap fun t : 𝕀 => q t := by
-      refine ⟨continuousOn_iff_continuous_restrict.mp hq, fun s t he => ?_⟩
+      refine ⟨continuousOn_iff_continuous_domRestrict.mp hq, fun s t he => ?_⟩
       have h2 : a s = a t := by
         rw [← hψq s s.2, ← hψq t t.2]
         exact congrArg ψ he

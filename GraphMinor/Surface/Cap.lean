@@ -407,7 +407,7 @@ theorem exists_cap_angle [T2Space S] {D : Set S} {h : S → ℂ} {g : ℂ → S}
     (isOpen_lt continuous_const continuous_norm)
   let D₁ : Set S := g '' (closedBall 0 1 \ Vo)
   have hD₁ : IsCompact D₁ := ((isCompact_closedBall 0 1).diff hVo).image_of_continuousOn
-    (cD.gc.mono diff_subset)
+    (cD.gc.mono sdiff_subset)
   have hcisV : ∀ θ ∈ Icc α β, cis' θ ∈ Vo := fun θ hθ => by
     have harg : Complex.arg (cis' θ) = θ := by
       rw [cis', ← Complex.log_im, Complex.log_exp]

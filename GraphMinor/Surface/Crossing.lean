@@ -254,7 +254,7 @@ theorem crossing_of_vertical_line {A B : Set ℂ} {a c b d : ℂ} {r : ℝ} (hA 
     have h1 : z - b ≠ 0 := fun h => hz.2 (Or.inl (sub_eq_zero.mp h))
     have e1 : 1 - z / d = -(z - d) / d := by field_simp; ring
     have e2 : 1 - z / b = -(z - b) / b := by field_simp; ring
-    simp only [Pi.mul_apply, Pi.inv_apply, e1, e2]
+    simp only [e1, e2]
     field_simp
   obtain ⟨g₂, hg₂c, hg₂⟩ := hL
   have hAD' : A ⊆ D' := fun x hx => ⟨hAD hx, by
@@ -341,7 +341,7 @@ private theorem cos_lt_of_inside {θ δ : ℝ} (h0 : 0 < θ) (h1 : θ < 2 * δ) 
   rw [abs_lt]
   constructor <;> linarith
 
-private theorem cos_lt_of_outside {θ δ : ℝ} (hδ0 : 0 < δ) (hδ : δ < Real.pi) (h1 : 2 * δ < θ)
+private theorem cos_lt_of_outside {θ δ : ℝ} (hδ0 : 0 < δ) (_hδ : δ < Real.pi) (h1 : 2 * δ < θ)
     (h2 : θ < 2 * Real.pi) : Real.cos (θ - δ) < Real.cos δ := by
   by_cases hx : θ - δ ≤ Real.pi
   · exact Real.cos_lt_cos_of_nonneg_of_le_pi hδ0.le hx (by linarith)

@@ -1759,7 +1759,7 @@ theorem cuffPos_comp_circle {c : SurfChart S} {C : Set S} (hC : C ⊆ bd S) (φ 
         exact hmid (hconn.Icc_subset ⟨0, rfl⟩ ⟨1, rfl⟩ ⟨by linarith, by linarith⟩)
     have hlt1 := hm₁ zero_lt_one
     have hlt2 := hm₂ zero_lt_one
-    have hEq : l₁ 1 + l₂ 1 = l₁ 0 + l₂ 0 := (div_left_inj' (by positivity)).mp hconst
+    have hEq : l₁ 1 + l₂ 1 = l₁ 0 + l₂ 0 := (div_left_inj₀ (by positivity)).mp hconst
     linarith
   -- Now compare `cuffPos c (k.trans φ) x` with `cuffPos c φ x` using a lift `l` of `k`!
   have lift_case : ∀ (sgn : Bool),

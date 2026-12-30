@@ -114,7 +114,7 @@ theorem IsPaired.third (hW : IsPaired W) {i j l p q r k : ℕ} {e e' e'' : Bool}
     (l, r) = (i, p) ∨ (l, r) = (j, q) := by
   classical
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hs : ({(l, r), (i, p), (j, q)} : Set (ℕ × ℕ)) ⊆ {s : ℕ × ℕ | ∃ e, (W s.1)[s.2]? = some (k, e)} := by
     rintro x (rfl | rfl | rfl)
     · exact ⟨e'', h3⟩
@@ -128,6 +128,7 @@ theorem IsPaired.third (hW : IsPaired W) {i j l p q r k : ℕ} {e e' e'' : Bool}
 theorem stp_of_side (hW : IsPaired W) {i p k : ℕ} {e : Bool} (h : (W i)[p]? = some (k, e)) {u : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) {b : ℕ × ℂ} (hs : Stp W (spt W i p u) b) :
     ∃ j q e', (W j)[q]? = some (k, e') ∧ (i, p) ≠ (j, q) ∧ b = spt W j q (flp e e' u) := by
+  let _ := hW
   obtain ⟨i', j, p', q, k', e₁, e', v, h1, h2, h3, hv, ha, rfl⟩ := stp_iff.mp hs
   have hi : i = i' := congrArg Prod.fst ha
   subst hi

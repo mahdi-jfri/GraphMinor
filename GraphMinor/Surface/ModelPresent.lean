@@ -150,13 +150,13 @@ end
 
 /-- The base with a default point. -/
 noncomputable def retB (n : ℕ) (x : OnePoint EuclideanPlane) : modelBase n :=
-  open Classical in if h : x ∈ modelBase n then ⟨x, h⟩ else ⟨∞, fun i _ u he => absurd he (OnePoint.infty_ne_coe _)⟩
+  open Classical in if h : x ∈ modelBase n then ⟨x, h⟩ else ⟨∞, fun _ _ _ he => absurd he (OnePoint.infty_ne_coe _)⟩
 
 theorem retB_val {n : ℕ} {x : OnePoint EuclideanPlane} (h : x ∈ modelBase n) : (retB n x).1 = x := by
   simp [retB, h]
 
 theorem continuousOn_retB (n : ℕ) : ContinuousOn (retB n) (modelBase n) := by
-  rw [continuousOn_iff_continuous_restrict]
+  rw [continuousOn_iff_continuous_domRestrict]
   refine continuous_induced_rng.mpr ?_
   have : (Subtype.val ∘ (modelBase n).domRestrict (retB n)) = Subtype.val := by
     funext x
@@ -202,7 +202,7 @@ theorem pt_above_base {n : ℕ} {x y : ℝ} (h : hgt n x ≤ y) :
   have h1 := hgt_ge n x hi
   have h2 := hgt_nonneg n x
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have h3 : 0 < 1 - (x - 3 * i) ^ 2 := by nlinarith [sq_nonneg y]
   have h4 := Real.sq_sqrt h3.le
   nlinarith [Real.sqrt_nonneg (1 - (x - 3 * i) ^ 2)]
@@ -225,7 +225,7 @@ theorem hgt_le_of_base {n : ℕ} {x y : ℝ} (h : ((pt x y : EuclideanPlane) : O
     refine Real.sqrt_le_iff.mpr ⟨hy, ?_⟩
     have := h i hi
     linarith
-  · push_neg at hc
+  · push Not at hc
     rw [hgt_eq_zero fun i hi => (hc i hi).le]
     exact hy
 
@@ -289,7 +289,7 @@ theorem holeB_sign {a b k : ℕ} (h : ¬ (2 * a ≤ k ∧ k < 2 * a + b)) : (hol
 
 theorem holeB_sign' {a b k : ℕ} (h : 2 * a ≤ k ∧ k < 2 * a + b) : (holeB a b k).2 = false := by
   simp only [holeB]
-  rw [if_neg (by omega), if_pos h.2]
+  rw [ite_eq_right (by omega), ite_eq_left h.2]
 
 theorem hole_ne_seg_A {a k j : ℕ} : (holeA a k).1 ≠ (segL j).1 := by
   simp only [holeA, segL]
@@ -301,7 +301,8 @@ theorem hole_ne_seg_B {a b k j : ℕ} : (holeB a b k).1 ≠ (segL j).1 := by
 
 theorem hole_ne_z_A {a k : ℕ} : (holeA a k).1 ≠ zL.1 := by
   simp only [holeA, zL]
-  split_ifs <;> simp <;> omega
+  split_ifs <;> simp
+  omega
 
 theorem hole_ne_z_B {a b k : ℕ} : (holeB a b k).1 ≠ zL.1 := by
   simp only [holeB, zL]
@@ -657,7 +658,7 @@ theorem Fv_fiber_cross (hΦ : IsPoly n Φ Φ') {z z' : ℂ} (hz : ‖z‖ ≤ 1)
       · exact ⟨2 * n, y - 2 * n, ⟨by linarith, by linarith⟩, by push_cast; ring, .inl ⟨n, le_rfl, rfl⟩⟩
       · have h5 := hy.2
         push_cast at h5
-        push_neg at h4
+        push Not at h4
         exact ⟨2 * n + 1, y - (2 * n + 1), ⟨by linarith, by linarith⟩, by push_cast; ring, .inr rfl⟩
   obtain ⟨p, t, ht, rfl, hp⟩ := key
   rw [hzy]
@@ -727,7 +728,6 @@ theorem exists_axU {u : EuclideanPlane} (hu : ‖u‖ = 1) (h : 0 ≤ u 1) :
   have e2 : axPsi t = u 1 := by
     unfold axPsi
     rw [e, show 1 - u 0 ^ 2 = u 1 ^ 2 by linarith, Real.sqrt_sq h]
-  simp only [pt_zero, pt_one] 
   rw [e, e2]
 
 /-- The two sides of a glued pair. -/
@@ -770,14 +770,14 @@ theorem holePair_of_glue (hΦ : IsPoly n Φ Φ') (hn : 2 * a + b ≤ n) {p q : m
     have lA0 : holeA a (2 * i) = (4 * (2 * i) + 1, true) := by simp [holeA]
     have lA1 : holeA a (2 * i + 1) = (4 * (2 * i) + 2, true) := by
       simp only [holeA]
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       simp
     have lB0 : holeB a b (2 * i) = (4 * (2 * i) + 2, true) := by
       simp only [holeB]
-      rw [if_pos (by omega), if_pos (by omega)]
+      rw [ite_eq_left (by omega), ite_eq_left (by omega)]
     have lB1 : holeB a b (2 * i + 1) = (4 * (2 * i) + 1, true) := by
       simp only [holeB]
-      rw [if_pos (by omega), if_neg (by omega)]
+      rw [ite_eq_left (by omega), ite_eq_right (by omega)]
       simp
     rcases le_total 0 (u 1) with h | h
     · obtain ⟨t, ht, rfl⟩ := exists_axU hu h
@@ -797,10 +797,10 @@ theorem holePair_of_glue (hΦ : IsPoly n Φ Φ') (hn : 2 * a + b ≤ n) {p q : m
     have k0 : k < n := by omega
     have lA : (holeA a k) = (4 * k + 1, true) := by
       simp only [holeA]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     have lB : (holeB a b k) = (4 * k + 1, false) := by
       simp only [holeB]
-      rw [if_neg (by omega), if_pos (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_left (by omega)]
     rcases le_total 0 (u 1) with h | h
     · obtain ⟨t, ht, rfl⟩ := exists_axU hu h
       refine .inl ⟨k, k, t, k0, k0, by rw [lA, lB], ht, ?_, ?_⟩

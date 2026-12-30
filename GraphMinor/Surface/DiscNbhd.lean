@@ -43,7 +43,7 @@ theorem isManifoldPoint_of_chart {U : Set X} {O : Set ℂ} {j : X → ℂ} {k : 
     rw [hPs _ (hm x.2).2]
     exact (hm x.2).1
   have hcP : Continuous fun x : U => (P (j x.1)).1 := by
-    have h1 : Continuous fun x : U => j x.1 := continuousOn_iff_continuous_restrict.mp hj
+    have h1 : Continuous fun x : U => j x.1 := continuousOn_iff_continuous_domRestrict.mp hj
     refine (complexPlane.continuous.comp h1).congr fun x => ?_
     exact (hP _ (hm x.2).2).symm
   refine ⟨U, V, hU, hV, hy, ⟨?_⟩⟩
@@ -140,7 +140,7 @@ theorem isManifoldPoint_of_disc [T2Space X] {E : Set X} (hE : IsClosedDisc E) {y
   have hu1 : u ∈ closedBall (0 : ℂ) 1 := by simpa using hu.le
   let U : Set X := interior E \ {g u}
   have hU : IsOpen U := isOpen_interior.sdiff isClosed_singleton
-  have hUE : U ⊆ E := diff_subset.trans interior_subset
+  have hUE : U ⊆ E := sdiff_subset.trans interior_subset
   have hyU : y ∈ U := by
     refine ⟨mem_interior_iff_mem_nhds.mpr hy, fun he => hne ?_⟩
     have he' : y = g u := he

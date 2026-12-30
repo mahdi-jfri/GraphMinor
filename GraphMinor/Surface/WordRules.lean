@@ -195,6 +195,7 @@ theorem weq_glue {U V : List Letter} {y : ℕ} {x : Letter} {X : List Letter}
     (hy : NoLab X y) (hcut : PEq.{uu} (sW X) (dW (linv x :: U) (x :: V)))
     (h2 : V ≠ []) (h1 : U ≠ []) (hx1 : NoLab U x.1) (hx2 : NoLab V x.1) :
     WEq.{uu} X ((V ++ U).map fun l => (if l.1 = y then x.1 else l.1, l.2)) := by
+  let _ := hy
   have hc : NoLab (V ++ U) x.1 := noLab_append.mpr ⟨hx2, hx1⟩
   have h3 := peq_cut_sW.{uu} (y := x.1) (!x.2) h1 h2 hc
   have e1 : ((x.1, !x.2) : Letter) = linv x := rfl
@@ -239,7 +240,7 @@ theorem ruleA (x : Letter) {u₁ u₂ v₁ v₂ : List Letter} (h1 : NoLab u₁ 
   have hv₂ := (noLab_cons.mp hb.2).2
   have e3 : ((u₂ ++ (y, x.2) :: u₁ ++ (v₂ ++ (y, !x.2) :: v₁)).map
       fun l => (if l.1 = y then x.1 else l.1, l.2)) = u₂ ++ x :: (u₁ ++ v₂ ++ linv x :: v₁) := by
-    simp only [List.map_append, List.map_cons, hm ha.1, hm hb.1, hm hu₂, hm hv₂, if_true, linv,
+    simp only [List.map_append, List.map_cons, hm ha.1, hm hb.1, hm hu₂, hm hv₂, ite_true, linv,
       List.append_assoc, List.cons_append]
   rw [e3]
   exact WEq.refl _
@@ -290,8 +291,8 @@ theorem ruleB (x : Letter) {u₁ u₂ v₁ v₂ : List Letter} (h1 : NoLab u₁ 
   have hv₂ := (noLab_cons.mp hb.2).2
   have e3 : ((u₂ ++ (y, x.2) :: u₁ ++ (winv v₁ ++ (y, x.2) :: winv v₂)).map
       fun l => (if l.1 = y then x.1 else l.1, l.2)) = u₂ ++ x :: (u₁ ++ winv v₁ ++ x :: winv v₂) := by
-    simp only [List.map_append, List.map_cons, hm ha.1, hm hb.1, hm hu₂, hm (noLab_winv.mpr hb.1),
-      hm (noLab_winv.mpr hv₂), if_true, List.append_assoc, List.cons_append]
+    simp only [List.map_append, List.map_cons, hm ha.1, hm hu₂, hm (noLab_winv.mpr hb.1),
+      hm (noLab_winv.mpr hv₂), ite_true, List.append_assoc, List.cons_append]
   rw [e3]
   exact WEq.refl _
 
@@ -354,7 +355,7 @@ theorem strictMono_mergeG : StrictMono mergeG := by
 theorem mergeG_ge {x : ℝ} (h : 2 ≤ x) : mergeG x = x - 1 := by
   rcases eq_or_lt_of_le h with rfl | h
   · norm_num [mergeG]
-  · exact if_neg (not_le.mpr h)
+  · exact ite_eq_right (not_le.mpr h)
 
 /-- Two adjacent sides with labels that occur once are merged. -/
 theorem exists_isPolyMap_merge {B : List Letter} {p q : ℕ} {e e' : Bool} (hpq : p ≠ q)
@@ -566,7 +567,7 @@ theorem WEq.flip (w : List Letter) (c : ℕ → Bool) : WEq.{uu} w (w.map (flipL
   have hD : Dsk (sW (w.map (flipL c))) = Dsk (sW w) := by
     ext a
     have := hlen a.1
-    simp only [Dsk, mem_setOf_eq, ne_eq, ← List.length_eq_zero_iff, this]
+    simp only [Dsk, mem_ofPred_eq, ne_eq, ← List.length_eq_zero_iff, this]
   have hget : ∀ i p, (sW (w.map (flipL c)) i)[p]? = ((sW w i)[p]?).map (flipL c) := fun i p => by
     by_cases hi : i = 0
     · subst hi

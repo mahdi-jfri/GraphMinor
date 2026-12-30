@@ -71,14 +71,18 @@ section map
 
 variable {S : Type u} {T : Type u} [TopologicalSpace S] [TopologicalSpace T] [T2Space S] [T2Space T] {j : S → T}
 
-theorem IsLineWithEnds.map_of_embedding (hj : IsEmbedding j) {L : Set S} {u v : S} (hl : IsLineWithEnds L u v) :
+theorem IsLineWithEnds.map_of_embedding {S T : Type u} [TopologicalSpace S] [TopologicalSpace T]
+    [T2Space S] [T2Space T] {j : S → T}
+    (hj : IsEmbedding j) {L : Set S} {u v : S} (hl : IsLineWithEnds L u v) :
     IsLineWithEnds (j '' L) (j u) (j v) := by
   obtain ⟨a, ha, rfl, rfl, rfl⟩ := hl.exists_arc
   have h1 : IsArcMap (j ∘ a) := ⟨hj.continuous.comp ha.1, hj.injective.comp ha.2⟩
   have := h1.isLineWithEnds
   rwa [range_comp] at this
 
-theorem IsLineWithEnds.pull (hj : IsEmbedding j) {L : Set T} {u v : T} (hl : IsLineWithEnds L u v)
+theorem IsLineWithEnds.pull {S T : Type u} [TopologicalSpace S] [TopologicalSpace T]
+    [T2Space S] [T2Space T] {j : S → T}
+    (hj : IsEmbedding j) {L : Set T} {u v : T} (hl : IsLineWithEnds L u v)
     (hs : L ⊆ range j) : ∃ u' v', j u' = u ∧ j v' = v ∧ IsLineWithEnds (j ⁻¹' L) u' v' := by
   obtain ⟨a, ha, rfl, rfl, rfl⟩ := hl.exists_arc
   have hex : ∀ t, ∃ y, j y = a t := fun t => hs ⟨t, rfl⟩
@@ -162,7 +166,9 @@ section pull
 
 variable {S T : Type u} [TopologicalSpace S] [TopologicalSpace T] [T2Space S] [T2Space T] {j : S → T}
 
-theorem isClosedDisc_preimage [CompactSpace S] [Nonempty S] (hj : IsClosedEmbedding j) {Φ : Set T}
+theorem isClosedDisc_preimage {S T : Type u} [TopologicalSpace S] [TopologicalSpace T]
+    [T2Space S] [T2Space T] {j : S → T}
+    [CompactSpace S] [Nonempty S] (hj : IsClosedEmbedding j) {Φ : Set T}
     (hΦ : IsClosedDisc Φ) (hs : Φ ⊆ range j) :
     IsClosedDisc (j ⁻¹' Φ) ∧ discBd (j ⁻¹' Φ) = j ⁻¹' discBd Φ := by
   obtain ⟨ρ, hρ, hl⟩ := exists_inv_of_compactOn (isCompact_univ (X := S)) hj.continuous.continuousOn

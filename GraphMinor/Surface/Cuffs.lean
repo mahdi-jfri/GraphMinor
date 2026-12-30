@@ -225,7 +225,7 @@ theorem exists_boundary_chart {x : S} (hx : IsManifoldPoint x) (hb : x ∈ bd S)
   let c : ℝ → ℂ := fun s => j x + (((ρ / 2) * s : ℝ) : ℂ) * Complex.I
   have hcn : ∀ s : ℝ, ‖c s - j x‖ = ρ / 2 * |s| := fun s => by
     simp only [c, add_sub_cancel_left, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
-      Real.norm_eq_abs, abs_mul]
+      Real.norm_eq_abs]
     rw [abs_of_pos (half_pos hρ)]
   have hcre : ∀ s : ℝ, (c s).re = 0 := fun s => by
     simp [c, hre]

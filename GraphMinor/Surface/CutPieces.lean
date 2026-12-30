@@ -24,7 +24,7 @@ noncomputable def conc2 {T : Type*} (m m' : ℝ → T) (x : ℝ) : T := if x ≤
 
 theorem conc2_left {T : Type*} {m m' : ℝ → T} {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : conc2 m m' (x / 2) = m x := by
   unfold conc2
-  rw [if_pos (by linarith [hx.2])]
+  rw [ite_eq_left (by linarith [hx.2])]
   congr 1
   ring
 
@@ -33,10 +33,10 @@ theorem conc2_right {T : Type*} {m m' : ℝ → T} (h : m 1 = m' 0) {x : ℝ} (h
   by_cases h1 : (1 + x) / 2 ≤ 1 / 2
   · have hx0 : x = 0 := le_antisymm (by linarith) hx.1
     subst hx0
-    rw [if_pos h1]
+    rw [ite_eq_left h1]
     norm_num
     exact h
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     congr 1
     ring
 
@@ -54,7 +54,7 @@ theorem continuousOn_conc2 {T : Type*} [TopologicalSpace T] {m m' : ℝ → T} (
   rw [e]
   refine ContinuousOn.union_of_isClosed ?_ ?_ isClosed_Icc isClosed_Icc
   · refine (hm.comp (by fun_prop) fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩ : ContinuousOn (fun x => m (2 * x)) _).congr fun x hx => ?_
-    exact if_pos hx.2
+    exact ite_eq_left hx.2
   · refine (hm'.comp (by fun_prop) fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩ : ContinuousOn (fun x => m' (2 * x - 1)) _).congr fun x hx => ?_
     unfold conc2
     split_ifs with h1
@@ -72,16 +72,16 @@ theorem strictMonoOn_conc2 {m m' : ℝ → ℝ} (hm : StrictMonoOn m (Icc 0 1)) 
   have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := by simp
   by_cases hx2 : x ≤ 1 / 2
   · by_cases hy2 : y ≤ 1 / 2
-    · rw [if_pos hx2, if_pos hy2]
+    · rw [ite_eq_left hx2, ite_eq_left hy2]
       exact hm ⟨by linarith [hx.1], by linarith⟩ ⟨by linarith [hy.1], by linarith⟩ (by linarith)
-    · rw [if_pos hx2, if_neg hy2]
-      push_neg at hy2
+    · rw [ite_eq_left hx2, ite_eq_right hy2]
+      push Not at hy2
       have h3 : m (2 * x) ≤ m 1 := hm.monotoneOn ⟨by linarith [hx.1], by linarith⟩ h1 (by linarith)
       have h4 : m' 0 < m' (2 * y - 1) := hm' h0 ⟨by linarith, by linarith [hy.2]⟩ (by linarith)
       linarith
   · have hy2 : ¬ y ≤ 1 / 2 := fun h2 => hx2 (by linarith)
-    rw [if_neg hx2, if_neg hy2]
-    push_neg at hx2 hy2
+    rw [ite_eq_right hx2, ite_eq_right hy2]
+    push Not at hx2 hy2
     exact hm' ⟨by linarith, by linarith [hx.2]⟩ ⟨by linarith, by linarith [hy.2]⟩ (by linarith)
 
 theorem SideVal.congr {T : Type*} {W : ℕ → List Letter} {f : ℕ × ℂ → T} {k : ℕ} {ρ ρ' : ℝ → T} (h : SideVal W f k ρ)
@@ -193,7 +193,7 @@ theorem presents_glue {Y S : Type*} [TopologicalSpace Y] [TopologicalSpace S] {W
   classical
   have hDs : Dsk W₁ = Dsk W := by
     ext a
-    simp only [Dsk, mem_setOf_eq, ne_eq, ← List.length_eq_zero_iff, hlen]
+    simp only [Dsk, mem_ofPred_eq, ne_eq, ← List.length_eq_zero_iff, hlen]
   have hSt : ∀ a b, Stp W a b → Stp W₁ a b := by
     rintro _ _ ⟨i, j, n, m, k, ε, ε', t, h1, h2, h3, ht, rfl, rfl⟩
     have hk : k ≠ q := by

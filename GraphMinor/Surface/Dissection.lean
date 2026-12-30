@@ -87,7 +87,8 @@ theorem isDissection_of_cells (hman : ∀ x : X, IsManifoldPoint x) (hg : IsGrap
     have h3 := key Φ h Ψ (mem_biUnion hB hΨ) z hz' hzΨ
     exact ⟨h3 ▸ hΨ, hxΦ⟩
 
-theorem IsOArc.exists_three {P : Set X} (hP : IsOArc P) : ∃ a b d, a ∈ P ∧ b ∈ P ∧ d ∈ P ∧ a ≠ b ∧ a ≠ d ∧ b ≠ d := by
+theorem IsOArc.exists_three {X : Type u} [TopologicalSpace X] [T2Space X]
+    {P : Set X} (hP : IsOArc P) : ∃ a b d, a ∈ P ∧ b ∈ P ∧ d ∈ P ∧ a ≠ b ∧ a ≠ d ∧ b ≠ d := by
   obtain ⟨φ⟩ := id hP
   have key : ∀ θ θ' : ℝ, θ ∈ Icc (0 : ℝ) 5 → θ' ∈ Icc (0 : ℝ) 5 → θ < θ' →
       (φ (Circle.exp θ)).1 ≠ (φ (Circle.exp θ')).1 := fun θ θ' h1 h2 h3 he => by
@@ -104,7 +105,8 @@ theorem IsOArc.exists_three {P : Set X} (hP : IsOArc P) : ∃ a b d, a ∈ P ∧
 
 /-- A dissection of a connected closed surface around a given graph. The hypothesis `hZ` says that the graph
 hangs well on a set that stays connected when a point is removed, as soon as this set meets each `C ∈ 𝓒c` twice. -/
-theorem exists_dissection (hT : IsClosedSurface X) [ConnectedSpace X] {V₀ : Set X} {E₀ : Set (Set X)}
+theorem exists_dissection {X : Type u} [TopologicalSpace X] [T2Space X]
+    (hT : IsClosedSurface X) [ConnectedSpace X] {V₀ : Set X} {E₀ : Set (Set X)}
     (hg : IsGraph V₀ E₀) (hno : V₀ ⊆ ⋃₀ E₀) {𝓒c : Set (Set X)} (hfin : 𝓒c.Finite) (hconn : ∀ C ∈ 𝓒c, TwoConn C)
     (h3 : ∀ C ∈ 𝓒c, ∃ a b d, a ∈ C ∧ b ∈ C ∧ d ∈ C ∧ a ≠ b ∧ a ≠ d ∧ b ≠ d)
     (hZ : ∀ G : Set X, TwoConn G → (∀ C ∈ 𝓒c, ∃ x y, x ∈ G ∩ C ∧ y ∈ G ∩ C ∧ x ≠ y) → TwoConn (G ∪ ⋃₀ E₀)) :
@@ -142,7 +144,7 @@ theorem exists_dissection (hT : IsClosedSurface X) [ConnectedSpace X] {V₀ : Se
   have hmeet : ∀ C ∈ 𝓒c, ∃ x y, x ∈ G ∩ C ∧ y ∈ G ∩ C ∧ x ≠ y := by
     intro C hC
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨ha, hb, hd', hab, had, hbd⟩ := hcd C hC
     obtain ⟨c0, hc0⟩ : ∃ c0, ∀ z ∈ G ∩ C, z = c0 := by
       by_cases hne : (G ∩ C).Nonempty

@@ -169,6 +169,8 @@ theorem piece_inj (h : IsSquareFan y M tw pt) : Function.Injective (piece M) := 
 
 theorem low_subset (h : IsSquareFan y M tw pt) (g g' : G) {s : Set X} (hs : s ∈ (piece M g).2) :
     s ⊆ M g '' unitSq := by
+  let _ := h
+  let _ := g'
   rcases hs with rfl | rfl
   · rintro _ ⟨t, ht, rfl⟩
     exact mem_image_of_mem _ (mem_left ht)

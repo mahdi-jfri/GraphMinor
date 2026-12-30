@@ -116,9 +116,9 @@ theorem loop_st_en (hf : Presents (sW (ew a b c)) f) {p : ℕ} (hp : p < 4 * a +
     pmap f (cor a b c (en a b c p)) = pmap f (cor a b c (st a b c p)) := by
   unfold en st
   by_cases h : sgn a b c p
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     exact loop_cor hf hp
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     exact (loop_cor hf hp).symm
 
 theorem rep_lt' {k : ℕ} (hk : k < 2 * a + b) : rep a b c k < 4 * a + 2 * b := by

@@ -89,7 +89,7 @@ theorem IsGraph.subset_edge (hg : IsGraph V E) {J : Set X} (hJ : IsPreconnected 
   have hcl : ∀ f ∈ E, IsClosed f := fun f hf => by
     obtain ⟨u, v, -, hl, -⟩ := hg.edge f hf
     exact hl.isCompact.isClosed
-  have h2 : IsClosed (⋃₀ (E \ {e})) := (hg.fine.subset diff_subset).isClosed_sUnion fun f hf => hcl f hf.1
+  have h2 : IsClosed (⋃₀ (E \ {e})) := (hg.fine.subset sdiff_subset).isClosed_sUnion fun f hf => hcl f hf.1
   by_contra hcon
   obtain ⟨z, hz, hz'⟩ := not_subset.mp hcon
   obtain ⟨f, hf, hzf⟩ := hG hz
@@ -118,7 +118,8 @@ theorem IsLineWithEnds.eq_of_subset {L J : Set X} {u v : X} (hl : IsLineWithEnds
   exact hpc.ordConnected.out hu hv ⟨unitInterval.nonneg t, unitInterval.le_one t⟩
 
 /-- The circle `P` as a loop on the unit interval from a given point of `P`. -/
-theorem IsOArc.exists_iota {P : Set X} (hP : IsOArc P) {v : X} (hv : v ∈ P) :
+theorem IsOArc.exists_iota {X : Type u} [TopologicalSpace X] [T2Space X]
+    {P : Set X} (hP : IsOArc P) {v : X} (hv : v ∈ P) :
     ∃ ι : ℝ → X, Continuous ι ∧ ι 0 = v ∧ ι 1 = v ∧ InjOn ι (Ico 0 1) ∧ InjOn ι (Ioc 0 1) ∧ ι '' Ico 0 1 = P := by
   obtain ⟨φ⟩ := id hP
   obtain ⟨θ0, hθ0⟩ : ∃ θ : ℝ, Circle.exp θ = φ.symm ⟨v, hv⟩ := ⟨Complex.arg _, Circle.exp_arg _⟩
@@ -286,16 +287,23 @@ theorem exists_edge_sides (hg : IsGraph V E) {P : Set X} (hP : IsOArc P) (hPG : 
 /-- The side of the edge with arc `a`, in the direction of `b`, with parameter `x ∈ [0, 1]`. -/
 noncomputable def sd (a : 𝕀 → X) (b : Bool) (x : ℝ) : X := extI a (if b then x else 1 - x)
 
-theorem continuous_sd {a : 𝕀 → X} (ha : Continuous a) (b : Bool) : Continuous (sd a b) := by
+theorem continuous_sd {X : Type u} [TopologicalSpace X] [T2Space X]
+    {a : 𝕀 → X} (ha : Continuous a) (b : Bool) : Continuous (sd a b) := by
   have h : Continuous fun x : ℝ => if b then x else 1 - x := by
     cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> fun_prop
   exact (continuous_extI ha).comp h
 
-theorem sd_true (a : 𝕀 → X) (x : ℝ) : sd a true x = extI a x := by simp [sd]
+theorem sd_true {X : Type u} [TopologicalSpace X] [T2Space X]
+    (a : 𝕀 → X) (x : ℝ) : sd a true x = extI a x := by
+  simp [sd]
 
-theorem sd_false (a : 𝕀 → X) (x : ℝ) : sd a false x = extI a (1 - x) := by simp [sd]
+theorem sd_false {X : Type u} [TopologicalSpace X] [T2Space X]
+    (a : 𝕀 → X) (x : ℝ) : sd a false x = extI a (1 - x) := by
+  simp [sd]
 
-theorem sd_mem (a : 𝕀 → X) (b : Bool) {x : ℝ} : sd a b x ∈ range a := ⟨_, rfl⟩
+theorem sd_mem {X : Type u} [TopologicalSpace X] [T2Space X]
+    (a : 𝕀 → X) (b : Bool) {x : ℝ} : sd a b x ∈ range a :=
+  ⟨_, rfl⟩
 
 /-- Going around `P` is a cyclic list of whole edges, with no edge and no corner repeated. -/
 theorem exists_edge_walk (hg : IsGraph V E) {P : Set X} (hP : IsOArc P) (hPG : P ⊆ ⋃₀ E) (A : Set X → 𝕀 → X)
@@ -335,7 +343,7 @@ theorem exists_edge_walk (hg : IsGraph V E) {P : Set X} (hP : IsOArc P) (hPG : P
     obtain ⟨x, hx, rfl⟩ := hιim.symm ▸ hy
     have hexists : ∃ p < m, x ∈ Icc (t p) (t (p + 1)) := by
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       have key : ∀ p ≤ m, t p ≤ x := by
         intro p
         induction p with
@@ -393,7 +401,8 @@ section walk
 
 variable {m : ℕ} {a : ℕ → 𝕀 → X} {b : ℕ → Bool}
 
-theorem walkMap_eq (hm : 0 < m) (hadj : ∀ p, p + 1 < m → sd (a p) (b p) 1 = sd (a (p + 1)) (b (p + 1)) 0) {p : ℕ}
+theorem walkMap_eq {X : Type u} [TopologicalSpace X] [T2Space X] {m : ℕ} {a : ℕ → 𝕀 → X} {b : ℕ → Bool}
+    (hm : 0 < m) (hadj : ∀ p, p + 1 < m → sd (a p) (b p) 1 = sd (a (p + 1)) (b (p + 1)) 0) {p : ℕ}
     (hp : p < m) {x : ℝ} (hx : x ∈ Icc (p : ℝ) (p + 1)) : walkMap m a b x = sd (a p) (b p) (x - p) := by
   have h0 : (0 : ℝ) ≤ x := (Nat.cast_nonneg p).trans hx.1
   rcases eq_or_lt_of_le hx.2 with he | hl

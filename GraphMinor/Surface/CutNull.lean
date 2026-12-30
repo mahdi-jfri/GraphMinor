@@ -59,7 +59,7 @@ theorem idx_encard_le (w : List Letter) (k : ℕ) : {p : ℕ | ∃ e, w[p]? = so
         · exact .inl rfl
         · exact .inr ⟨p, ⟨e, by simpa using he⟩, rfl⟩
       refine (encard_le_encard hs).trans ((encard_insert_le _ _).trans ?_)
-      rw [← himg, if_pos h]
+      rw [← himg, ite_eq_left h]
       push_cast
       rw [add_comm]
       gcongr
@@ -69,7 +69,7 @@ theorem idx_encard_le (w : List Letter) (k : ℕ) : {p : ℕ | ∃ e, w[p]? = so
           exact absurd (by rw [he]) h
         · exact ⟨p, ⟨e, by simpa using he⟩, rfl⟩
       refine (encard_le_encard hs).trans ?_
-      rw [← himg, if_neg h, zero_add]
+      rw [← himg, ite_eq_right h, zero_add]
       exact ih
 
 theorem isPaired_sW {w : List Letter} (h : Good w) : IsPaired (sW w) := by
@@ -205,7 +205,7 @@ theorem exists_close {a b c : ℕ} {L : List ℕ} {v : S3} (hv : T3 v) (hL : L.N
           rcases hl with rfl | rfl <;> simp only <;> omega
       rw [e2]
       simp only [holB, linv, wv_cons, wv_nil, lVal, add_zero, Function.update_self]
-      simp [Function.update_of_ne (show 2 * m ≠ 2 * m + 1 by omega)]
+      simp
     · obtain ⟨b', rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
       obtain ⟨x, hx⟩ := hv.square
       refine ⟨Function.update 0 0 x, ?_⟩
@@ -262,7 +262,8 @@ theorem side_null {A : Type} [AddGroup A] [Finite A] [T2Space Y] {W : ℕ → Li
     fun u hu => (hs u hu).trans (hm u hu).symm
 
 /-- A side of a single word, at its position. -/
-theorem side_sW {w : List Letter} {f : ℕ × ℂ → Y} {k : ℕ} {ρ : ℝ → Y} (h : SideVal (sW w) f k ρ) :
+theorem side_sW {Y : Type u} [TopologicalSpace Y]
+    {w : List Letter} {f : ℕ × ℂ → Y} {k : ℕ} {ρ : ℝ → Y} (h : SideVal (sW w) f k ρ) :
     ∃ p : ℕ, w[p]? = some (k, true) ∧ ∀ u ∈ Icc (0 : ℝ) 1, f (0, per w.length (p + u)) = ρ u := by
   obtain ⟨i, p, h1, h2⟩ := h
   obtain ⟨rfl, h3⟩ := sW_get h1
@@ -303,7 +304,7 @@ theorem not_null_E (hij : i ≠ j) (hi : i < c) (hj : j < c) (hL : L.Nodup) (hc 
     by_cases hd : d = 0
     · subst hd
       rw [sW_zero, wv_append, wv_zero hV0, add_zero]
-      cases σ <;> simp [blkE, tL, rL, linv, lVal, ht, ht', ← hr, hr1, hx]
+      cases σ <;> simp [blkE, tL, rL, linv, lVal, ht, ht', ← hr, hx]
     · have : sW (blkE a b i j σ ++ rW a b c L) d = [] := by simp [sW, hd, nW]
       rw [this]
       rfl
@@ -343,7 +344,7 @@ theorem not_null_D (hi : i < c) (hL : L.Nodup) (hc : ∀ m ∈ L, m < c ∧ m �
     by_cases hd : d = 0
     · subst hd
       rw [sW_zero, wv_append, wv_zero hV0, add_zero]
-      simp [blkD, tL, rL, linv, lVal, ht, ← hr, hr1, hx]
+      simp [blkD, tL, rL, linv, lVal, ht, ← hr, hx]
     · have : sW (blkD a b i ++ rW a b c L) d = [] := by simp [sW, hd, nW]
       rw [this]
       rfl
@@ -450,28 +451,28 @@ theorem not_null_B {a₁ b₁ c₁ a₂ b₂ c₂ i j : ℕ} {L₁ L₂ : List �
   have htM : t < M := by omega
   let V : ℕ → S3 := fun k => if k < M then Function.update (Function.update V₁ r v) t 0 k else if k = t₂ + M then 0 else V₂ (k - M)
   have hVr : V r = v := by
-    simp only [V, if_pos hrM]
+    simp only [V, ite_eq_left hrM]
     rw [Function.update_of_ne (by omega), Function.update_self]
   have hVt : V t = 0 := by
-    simp only [V, if_pos htM]
+    simp only [V, ite_eq_left htM]
     exact Function.update_self _ _ _
   have hVt₂ : V (t₂ + M) = 0 := by
     have : ¬ t₂ + M < M := by omega
-    simp only [V, if_neg this, if_true]
+    simp only [V, ite_eq_right this, ite_true]
   have e3 : wv V (rW a₁ b₁ c₁ L₁) = -v := by
     rw [← hV₁]
     refine wv_congr fun l hl => ?_
     have h3 : l.1 < M := by
       have := l₁ l hl
       omega
-    simp only [V, if_pos h3]
+    simp only [V, ite_eq_left h3]
     rw [Function.update_of_ne (zt l hl), Function.update_of_ne (zr l hl)]
   have e4 : wv V (shW M (rW a₂ b₂ c₂ L₂)) = -(if σ then v else -v) := by
     rw [wv_shW, ← hV₂]
     refine wv_congr fun l hl => ?_
     have h3 : ¬ l.1 + M < M := by omega
     have h4 : l.1 + M ≠ t₂ + M := fun he => zt₂ l hl (by omega)
-    simp only [V, if_neg h3, if_neg h4, Nat.add_sub_cancel]
+    simp only [V, ite_eq_right h3, ite_eq_right h4, Nat.add_sub_cancel]
   have hV : ∀ d, wv V (dW ((t, true) :: (r, true) :: (t, false) :: rW a₁ b₁ c₁ L₁)
       ((t₂ + M, true) :: (r, σ) :: (t₂ + M, false) :: shW M (rW a₂ b₂ c₂ L₂)) d) = 0 := by
     intro d

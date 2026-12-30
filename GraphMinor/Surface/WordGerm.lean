@@ -57,7 +57,7 @@ theorem int_eq_zero_of {n : ℕ} (hn : 0 < n) {m : ℤ} (h : |(m : ℝ) * n| < n
   rw [abs_mul, Nat.abs_cast] at h
   have h1 : |(m : ℝ)| < 1 := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     nlinarith
   have h2 : |m| < 1 := by exact_mod_cast h1
   exact Int.abs_lt_one_iff.mp h2
@@ -215,7 +215,7 @@ theorem flp_add (e e' : Bool) (τ : Bool) (u t : ℝ) :
 theorem exists_partner {g : Germ} (hv : Valid W g) (hfree : ¬ FreeSide W g.i g.p) :
     ∃ g', Valid W g' ∧ Partner W g g' := by
   unfold FreeSide at hfree
-  push_neg at hfree
+  push Not at hfree
   obtain ⟨j, q, k, e, e', h1, h2, h3⟩ := hfree
   refine ⟨⟨j, q, flp e e' g.u, if e = e' then g.τ else !g.τ⟩, ⟨(List.getElem?_eq_some_iff.mp h2).1,
     flp_mem hv.2.1, ?_, ?_⟩, k, e, e', h1, h2, h3, rfl, rfl⟩
@@ -225,9 +225,9 @@ theorem exists_partner {g : Germ} (hv : Valid W g) (hfree : ¬ FreeSide W g.i g.
     have h5 := hv.2.2.1
     have h6 := hv.2.2.2
     by_cases h7 : e = e'
-    · simp only [h7, if_true] at h4 ⊢
+    · simp only [h7, ite_true] at h4 ⊢
       simpa [flp] using h5 h4
-    · simp only [h7, if_false] at h4 ⊢
+    · simp only [h7, ite_false] at h4 ⊢
       have h8 : g.τ = false := by simpa using h4
       simpa [flp, h7] using h6 h8
   · simp only
@@ -236,9 +236,9 @@ theorem exists_partner {g : Germ} (hv : Valid W g) (hfree : ¬ FreeSide W g.i g.
     have h5 := hv.2.2.1
     have h6 := hv.2.2.2
     by_cases h7 : e = e'
-    · simp only [h7, if_true] at h4 ⊢
+    · simp only [h7, ite_true] at h4 ⊢
       simpa [flp] using h6 h4
-    · simp only [h7, if_false] at h4 ⊢
+    · simp only [h7, ite_false] at h4 ⊢
       have h8 : g.τ = true := by simpa using h4
       simpa [flp, h7] using h5 h8
 
@@ -387,7 +387,7 @@ theorem rect_same {G : Set Germ} (hG : ∀ g ∈ G, Valid W g) (hS : ∀ g ∈ G
       linarith
     have hpos : 0 < z.re ∨ 0 < z'.re := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       exact hboth ⟨le_antisymm hc.1 hre0, le_antisymm hc.2 hre0'⟩
     have hpos' : 0 < h * z.re ∨ 0 < h * z'.re := hpos.imp (mul_pos h0) (mul_pos h0)
     have h8 : g.τ = g'.τ ∧ h * z.re = h * z'.re := sg_cancel hb0 hb0' hpos' h7
